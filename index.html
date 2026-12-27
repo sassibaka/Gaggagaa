@@ -63,6 +63,7 @@ header{position:relative;z-index:1500;pointer-events:none;text-shadow:0 1px 3px 
 #s.play{animation:none}
 .car.wc{animation:dr2 12s linear infinite}@keyframes dr2{from{transform:translateX(-90px)}to{transform:translateX(1100px)}}
 .app{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;line-height:12px;white-space:nowrap;font-size:9px}.app i{display:flex;align-items:center;justify-content:center;flex:none;line-height:1;font-size:22px;font-style:normal;margin:0 0 3px;overflow:hidden}
+.tiles .w{grid-column:span 2}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="wd" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#b9773f"/><stop offset="0.3333333333333333" stop-color="#7a4420"/><stop offset="0.6666666666666666" stop-color="#9a5c2c"/><stop offset="1.0" stop-color="#5b3015"/></linearGradient><linearGradient id="mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0.0" stop-color="#f4f6f8"/><stop offset="0.5" stop-color="#8d97a3"/><stop offset="1.0" stop-color="#dfe4ea"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#d9f4ff"/><stop offset="0.5" stop-color="#6fb4e8"/><stop offset="1.0" stop-color="#bfe6ff"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ff7a6b"/><stop offset="1.0" stop-color="#a8231f"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#4a4f63"/><stop offset="1.0" stop-color="#14161f"/></linearGradient></defs></svg><div id="s"><header><span id="hl"></span><span><button class="g" id="pb" onclick="pause(1)">⏸ Меню</button> <span id="clk"></span></span><span id="hr"></span></header><div id="main"></div><div id="toast"></div><div id="pz"></div></div>
 <script>
@@ -76,7 +77,9 @@ const B=[['H&M',600,1],['Zara',800,1],['Uniqlo',900,1],['Bershka',600,1],['Levi�
 ['Nike',3500,2],['New Balance',5000,2],['Carhartt',5500,2],['Dickies',2800,2],['Lacoste',4500,2],['Tommy Hilfiger',4000,2],['Calvin Klein',3500,2],['Ralph Lauren',5000,2],['The North Face',9000,2],['Vans',3000,2],['Fred Perry',5000,2],
 ['C.P. Company',14000,3],['Stone Island',18000,3],['Stüssy',7000,3],['Supreme',16000,3],['Burberry',20000,3],['Arc’teryx',25000,3],['Palace',9000,3],['BAPE',18000,3],['Diesel',7000,3],
 ['Moncler',55000,4],['Canada Goose',45000,4],['Off-White',25000,4],['Gucci',50000,4],['Balenciaga',55000,4],['Louis Vuitton',80000,4],['Prada',45000,4],['Dior',60000,4],['Chrome Hearts',70000,4],['Maison Margiela',35000,4],['Rick Owens',40000,4]];
-const T=[['Худи','🧥'],['Куртка','🧥'],['Футболка','👕'],['Джинсы','👖'],['Кепка','🧢'],['Кроссы','👟'],['Свитшот','👕']];
+B.push(['Gap',1200,1],['Pull&Bear',700,1],['Fila',1500,1],['Kappa',1400,1],['Asics',4000,2],['Converse',2800,2],['Timberland',7000,2],['Patagonia',9000,2],['Napapijri',7000,2],['Obey',3500,2],['Guess',3500,2],['Under Armour',3000,2],
+['Ma.Strum',9000,3],['Barbour',16000,3],['Paul & Shark',12000,3],['Salomon',11000,3],['Jordan',13000,3],['Acne Studios',17000,3],['Ami Paris',14000,3],['Kenzo',12000,3],['Versace',30000,4],['Fendi',55000,4],['Celine',48000,4],['Vetements',38000,4],['Loro Piana',90000,4],['Hermès',120000,4]);
+const T=[['Поло','👕'],['Лонгслив','👕'],['Жилетка','🦺'],['Шорты','🩳'],['Карго','👖'],['Шапка','🧢'],['Ветровка','🧥'],['Пуховик','🧥'],['Сумка','👜'],['Шарф','🧣'],['Худи','🧥'],['Куртка','🧥'],['Футболка','👕'],['Джинсы','👖'],['Кепка','🧢'],['Кроссы','👟'],['Свитшот','👕']];
 // название, вход, макс. редкость, доля цены, шанс пали
 const S=[['Бабушкин сундук',0,2,.12,.15,1],['Мега Хенд',300,3,.18,.2,3],['Всё по весу',900,3,.14,.35,7],['Рынок «У вокзала»',1500,4,.1,.65,5],['Евро-сток',4000,3,.3,.08,0],['Винтаж-подвал',9000,4,.28,.2,3],['Люкс-комиссионка',25000,4,.4,.1,2]];
 const CL=['Бирка','Швы','Фурнитура','Нашивка'];
@@ -87,7 +90,7 @@ const save=()=>{try{G.col=[...new Set([...(G.col||[]),...G.inv.map(x=>x.n)])];lo
 let raf=0,timers=[],bag=[],shop;
 const stop=()=>{cancelAnimationFrame(raf);$('s').classList.remove('play');timers.forEach(clearInterval);timers=[]};
 function toast(t){if(/Продано|Куплено/.test(t))snd('coin');else if(/штраф|огрела|ушёл/.test(t))snd('bad');$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2000)}
-function head(t,back){$('pb').style.display=$('clk').style.display=where=='menu'?'none':'';$('hl').innerHTML=back?`<button class="g" onclick="goBack()">Назад</button> ${t}`:t;$('hr').textContent=`День ${G.day}  🍔${G.food}%  ${G.money} ₽  👁${G.skill} 🟢${G.nas}`;save()}
+function head(t,back){$('pb').style.display=$('clk').style.display=where=='menu'?'none':'';$('hl').innerHTML=back?`<button class="g" onclick="goBack()">Назад</button> ${t}`:t;$('hr').textContent=`День ${G.day}/100  🍔${G.food}%  ${G.money} ₽  👁${G.skill}`;save()}
 const show=h=>{$('main').innerHTML=h;$('main').scrollTop=0};
 const btn=(t,f,off,c='')=>`<button class="${c}" onclick="${f}" ${off?'disabled':''}>${t}</button>`;
 
@@ -95,8 +98,8 @@ const CK={чёрный:1.1,серый:1.05,белый:1,бежевый:1,син�
 function upd(x){x.t=`${x.kind} ${x.sz}, ${x.col}${x.def?', ⚠ '+x.def:''}`;x.v=Math.max(100,Math.round(x.base*CK[x.col]*SK[x.sz]*(x.def?.6:1)/100)*100);return x}
 function vary(x){x.kind=x.t;x.base=x.v;x.col=pick(Object.keys(CK));x.sz=pick(Object.keys(SK));x.def=Math.random()<.2?pick(['пятна','дырка']):'';return upd(x)}
 window.fix=i=>{const x=G.inv[i],c=x.def=='пятна'?500:400;if(G.money<c)return toast('Не хватает денег');G.money-=c;if(x.def=='пятна')x.col=pick(['чёрный','серый']);x.def='';upd(x);save();closet();toast('Как новая!')};
-function item(max,fake,boost){
- let tier=1,r=Math.random();if(r>.45)tier=2;if(r>.75)tier=3;if(r>.93-(boost||0))tier=4;tier=Math.min(tier,max);
+function item(max,fake,boost){const lucky=boost==.9;
+ let tier=1,r=Math.random();if(r>.45)tier=2;if(r>.75)tier=3;if(r>.93-(boost||0))tier=4;tier=lucky?3+R(2):Math.min(tier,max);
  const b=pick(B.filter(x=>x[2]==tier)),t=pick(T),f=tier>1&&Math.random()<fake;
  return vary({n:b[0],t:t[0],e:t[1],v:Math.round(b[1]*(.7+Math.random()*.6)/100)*100,f,r:CL.map(()=>Math.random()),checked:0})
 }
@@ -106,9 +109,9 @@ const COL=['#e4572e','#2e86ab','#3b7a57','#222831','#f2c14e','#8e5bb5','#ddd6c8'
 const rack=()=>svg(86,66,`<path d="M5 62V8H81V62" stroke="url(#mt)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="6" cy="63" r="3" fill="#222"/><circle cx="80" cy="63" r="3" fill="#222"/>`+[0,1,2,3].map(i=>{const x=10+i*17;return`<path d="M${x+9} 8v7" stroke="#eee"/><path d="M${x+5} 15h8l8 8-4 5-2-2v26H${x+3}V26l-2 2-4-5Z" fill="${pick(COL)}" stroke="#0006"/><path d="M${x+11} 18h2l8 8-4 5-2-2v22h-4Z" fill="#0003"/><path d="M${x+5} 24v26" stroke="#fff4" stroke-width="2"/>`}).join(''));
 function menu(){stop();where='menu';
  if(G.money<300&&!G.inv.length){G.money+=300;toast('Мама дала 300 ₽ на старт')}
- head('Продано вещей: '+G.sold);
+ head('Цель: 1 000 000 ₽ за 100 дней');
  const t=(n,d,f,c='g')=>`<button class="${c}" onclick="${f}">${n}<small>${d}</small></button>`;
- show(`<div class="menu"><div class="hero"><h1>СЕКОНД<br>ХАНТ</h1>${rack()} ${man('#ffd43b','#4a2c17')}</div><div class="tiles">${t('ИГРАТЬ','День '+G.day,'home()','play')}<button class="g w" onclick="sett()">⚙ Настройки</button><button class="g w" onclick="ach()">🏆 Достижения</button></div></div>`)}
+ show(`<div class="menu"><div class="hero"><h1>СЕКОНД<br>ХАНТ</h1>${rack()} ${man('#ffd43b','#4a2c17')}</div><div class="tiles">${t('ИГРАТЬ','День '+G.day,'home()','play')}<button class="g w" onclick="sett()">⚙ Настройки</button><button class="g w" onclick="ach()">🏆 Достижения</button><button class="g w" onclick="askNew()">🔄 Новая игра</button></div></div>`)}
 let where=null;
 let last_,high=0;window.goBack=()=>where=='menu'?menu():walk(...last_);
 const obj=(x,y,w,h,c,t,f)=>`<button style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c};color:#fff;border-bottom:7px solid #0006;font-size:17px;text-shadow:0 1px 3px #000" onclick="${f}">${t}</button>`;
@@ -128,9 +131,6 @@ function move(me,nx,ny,R){const hit=(x,y)=>R.some(r=>x+34>r[0]&&x+10<r[0]+r[2]&&
  if(stuck||!hit(nx,me.y))me.x=nx;if(stuck||!hit(me.x,ny))me.y=ny}
 function walk(title,bg,objs,x,y,deco='',W=488,H=286){stop();head(title);last_=[title,bg,objs,x,y,deco,W,H];
  show(`<div id="floor" style="background:${bg}"><div id="wr" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px">${deco}${objs.map(o=>`<div class="${o[4]=='none'?'art':''}" style="position:absolute;left:${o[0]}px;top:${o[1]}px;width:${o[2]}px;height:${o[3]}px;background:${o[4]};border-bottom:7px solid #0006;border-radius:6px;text-align:center;font-weight:800;padding-top:8px;text-shadow:0 1px 3px #000">${o[5]}</div>`).join('')}<div class="o" id="me">${man('#ffd43b','#4a2c17')}</div></div>${title=='Дом'?'':''}<i id="nt"></i></div><div id="joy"><div id="knob"></div></div><button class="act" id="use" style="top:100px">…</button>`);
- const cop=title!='Дом'?{x:Math.min(W-60,x+300),y,s:0,d:-1,a:0}:null;
- if(cop){$('wr').insertAdjacentHTML('beforeend',`<div class="o" id="cop">${man('#1d3a8a','#111').replace('</svg>','<path d="M9 10Q22-4 35 10Z" fill="#14266b"/><rect x="8" y="9" width="28" height="4" rx="2" fill="#0b1030"/><circle cx="22" cy="6" r="2.5" fill="#ffd43b"/><path d="M14 30l4 2v5l-4 3-4-3v-5Z" fill="#ffd43b"/><rect x="9" y="41" width="26" height="4" fill="#111"/><path d="M22 28v13" stroke="#cdd6ff"/></svg>')}</div>`);
- $('main').insertAdjacentHTML('beforeend',throwBtn());$('th').onpointerdown=()=>{if(!chew())return;if(cop){cop.a=160;cop.s=0;toast('Мусор увидел! Беги!')}}}
  {$('main').insertAdjacentHTML('beforeend','<button class="act" id="ph" style="top:210px;background:#4ade80">📱 Телефон</button>');$('ph').onpointerdown=phone}
  $('s').classList.add('play');if(title=='Дом'){$('wr').insertAdjacentHTML('beforeend','<div id="cat" style="position:absolute;left:200px;top:220px;transition:all 2s;pointer-events:none"><svg width="52" height="38"><path d="M8 26Q-2 18 6 6" stroke="#e8902f" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="22" cy="26" rx="16" ry="9" fill="#e8902f"/><path d="M29 14l2-11 7 7h4l7-7 1 12Z" fill="#e8902f"/><circle cx="40" cy="17" r="11" fill="#f4a344"/><circle cx="36" cy="15" r="2" fill="#222"/><circle cx="45" cy="15" r="2" fill="#222"/><path d="M39 20h4l-2 2Z" fill="#d45"/><path d="M13 32v5M20 33v4M30 32v5" stroke="#c8741c" stroke-width="4"/></svg></div>');
  timers.push(setInterval(()=>{const c=$('cat');if(!c||paused)return;const x=120+R(450);c.style.transform=x>parseInt(c.style.left)?'scaleX(-1)':'';c.style.left=x+'px';c.style.top=185+R(70)+'px';if(Math.random()<.35){toast('Мяу!');tone(700,.25,'sine',.05);tone(520,.3,'sine',.05,.2)}},3000))}
@@ -145,19 +145,9 @@ function walk(title,bg,objs,x,y,deco='',W=488,H=286){stop();head(title);last_=[t
   if(dot){dot.style.transform=`translate(${me.x*160/W}px,${me.y/10}px)`;const a=where===null?'Мой двор':nm(where);if(a!=area){area=a;$('hl').textContent=a}}
   $('me').style.transform=`translate3d(${me.x}px,${me.y}px,0)`;$('me').classList.toggle('mv',!!(J.x||J.y));keep[3]=me.x;keep[4]=me.y;
   if(performance.now()<high)move(me,Math.max(0,Math.min(W-44,me.x+Math.sin(now/170)*5*k)),me.y,solid);
-  if(cop){if(cop.s>0)cop.s-=k;else if(cop.a>0){cop.a-=k;const dx=me.x-cop.x,dy=me.y-cop.y,l=Math.hypot(dx,dy)||1;cop.x+=dx/l*3.5*k;cop.y+=dy/l*3.5*k;if(l<28){bust();cop.s=100;cop.a=0}}else{cop.x+=cop.d*2*k;if(cop.x<0||cop.x>W-44)cop.d*=-1}
-   $('cop').style.transform=`translate3d(${cop.x}px,${cop.y}px,0)`;$('cop').style.opacity=cop.s>0?.5:1}
   const cx=me.x+22,cy=me.y+45;cur=objs.find(o=>Math.hypot(Math.max(o[0]-cx,0,cx-o[0]-o[2]),Math.max(o[1]-cy,0,cy-o[1]-o[3]))<30);
   const t=cur?name(cur)+': '+cur[6]:'…';if(useE.textContent!=t)useE.textContent=t;
   raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
-const throwBtn=()=>`<button class="act" id="th" style="left:16px;right:auto;top:20px;background:#7bc96f">Закинуть насвай</button>`;
-function useNas(){if(!G.nas){toast('Насвая нет');return false}G.nas--;if(!$('hr').firstElementChild)head($('hl').textContent);save();return true}
-function chew(){if(performance.now()<high||!useNas())return false;high=performance.now()+6000;G.food=Math.max(0,G.food-10);toast('Тошнит и кружится голова…');return true}
-function bust(){const fine=Math.min(G.money,1500);G.money-=fine;G.nas=0;head($('hl').textContent);toast(`Приняли! Насвай забрали, штраф ${fine} ₽`)}
-function dealer(){stop();head('Ларёк насвая',1);show(`<div class="row">${[[1,200],[5,850]].map(a=>btn(`${a[0]} шт за ${a[1]} ₽`,`nasBuy(${a[0]},${a[1]})`,G.money<a[1])).join('')}</div>`)}
-window.nasBuy=(n,c)=>{G.money-=c;G.nas+=n;snd('coin');dealer()};
-function client(){stop();head('Клиент',1);const price=300+R(250);show(`<p>Даю ${price} ₽. Можешь спалиться.</p><div class="row">${btn('Продать',`nasSell(${price})`,!G.nas)}</div>`)}
-window.nasSell=v=>{if(Math.random()<.2){bust();return goBack()}G.nas--;G.money+=v;goBack();toast('Продано за '+v+' ₽')};
 const R_=(x,y,w,h,f,r=3,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${a}/>`;
 const art=(w,h,b,n)=>svg(w,h,b)+`<em>${n}</em>`;
 const WARD=()=>art(100,136,R_(0,0,100,10,'url(#wd)')+R_(4,8,92,120,'url(#wd)',2)+[9,51].map(x=>R_(x,14,40,82,'url(#wd)',3,'stroke="#3d1f0c" stroke-width="2"')+R_(x+6,20,28,70,'none',3,'stroke="#d9a066" stroke-opacity=".6"')+R_(x,101,40,22,'url(#wd)',3,'stroke="#3d1f0c" stroke-width="2"')+R_(x+13,109,14,4,'url(#mt)')).join('')+R_(43,50,4,18,'url(#mt)')+R_(53,50,4,18,'url(#mt)')+R_(8,128,9,8,'#3d1f0c')+R_(83,128,9,8,'#3d1f0c'),'Шкаф');
@@ -186,7 +176,7 @@ function home(){where=null;walk('Дом','linear-gradient(#0000 0 36%,#3b2718 36
  `<div style="position:absolute;left:312px;top:0;width:110px;height:58px;border:6px solid #eee;background:linear-gradient(135deg,#bfe3ff,#5b8fd9)"></div><div style="position:absolute;left:487px;top:14px;width:80px;height:96px;border:5px solid #222;background:linear-gradient(160deg,#ffd43b,#ff6b6b,#8e5bb5)"></div><div style="position:absolute;left:150px;top:190px;width:300px;height:90px;border-radius:50%;background:radial-gradient(#c2453d 0 40%,#f2c14e 41% 50%,#7a2f2a 51%)"></div>`,700,300)}
 function closet(){stop();head('Шкаф',1);show(btn('🧥 Коллекция','collection()')+'<div class="grid">'+G.inv.map((x,i)=>card(x)+(x.def?btn(x.def=='пятна'?'Покрасить 500 ₽':'Зашить 400 ₽',`fix(${i})`):'')+btn(x.ad?'Уже на Арито':'Продать',`ad(${i})`,x.ad)+'</div>').join('')+'</div>'+(G.inv.length?'':'<p>Шкаф пустой. Пора в секонд.</p>'))}
 function pc(){stop();head('Комп',1);show(`<div class="row">${btn('Арито','arito()')}${btn('Оптовый склад','opt()')}${btn('Курсы легит чека','train()')}</div>`)}
-function sleep(){if(!night())return toast('Спать можно только ночью, с 21:00');G.day++;G.time=8;G.food=Math.max(30,G.food-15);G.inv.forEach(x=>x.fail=0);
+function sleep(){if(!night())return toast('Спать можно только ночью, с 21:00');G.day++;G.time=8;if(ev()=='gift')G.money+=1000;setTimeout(()=>ev()&&toast('Эвент: '+EV[ev()][0]),2300);G.food=Math.max(30,G.food-15);G.inv.forEach(x=>x.fail=0);
  if(G.money<300&&!G.inv.length)G.money+=300;home();toast('Наступил день '+G.day)}
 const ROUTES={3:[0,'Шаурма',1],7:[2,3,'Столовая'],12:[4,5,6]};
 const nm=p=>typeof p=='number'?S[p][0]:p;
@@ -195,8 +185,8 @@ const POS={0:[1400,40],'Шаурма':[1800,350],1:[2200,40],2:[2700,350],3:[320
 const NOISE=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');for(let i=0;i<1500;i++){g.fillStyle=i%2?'#fff2':'#0003';g.fillRect(R(96),R(96),2,2)}return`url(${c.toDataURL()})`})();
 function world(x,y){const W=1000,d=(l,t,w,h,b)=>`<div style="position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px;background:${b}"></div>`;
  const walkw=`repeating-linear-gradient(90deg,#0003 0 2px,#0000 2px 26px),${NOISE},#9a9a94`,stop=()=>waitBus(buses),q=where,n=typeof q=='number';
- const objs=q===null?[[30,46,70,118,'none',HOUSE(),'Войти',home],[120,16,270,150,'none',STOP().replace('width="140" height="90"','width="270" height="150"'),'Сесть',stop],[430,70,100,82,'none',KIOSK(),'Купить',dealer]]
-  :[[330,40,170,124,'none',SHOP(n?'СЕКОНД ХЕНД':'КАФЕ',nm(q)+(n?` · ${S[q][1]} ₽`:''),n),'Зайти',()=>n?enter(q):cafe(q)],[250,82,60,82,'none',GUY(),'Продать',client],[520,74,140,90,'none',STOP(),'Сесть',stop]];
+ const objs=q===null?[[30,46,70,118,'none',HOUSE(),'Войти',home],[120,16,270,150,'none',STOP().replace('width="140" height="90"','width="270" height="150"'),'Сесть',stop]]
+  :[[330,40,170,124,'none',SHOP(n?'СЕКОНД ХЕНД':'КАФЕ',nm(q)+(n?` · ${S[q][1]} ₽`:''),n),'Зайти',()=>n?enter(q):cafe(q)],[520,74,140,90,'none',STOP(),'Сесть',stop]];
  if(q!==null&&!n){const k=q=='Шаурма'?0:3;objs.push([720,40,170,124,'none',SHOP('СЕКОНД ХЕНД',S[k][0],1),'Зайти',()=>enter(k)])}
  if(q===null)objs.push([570,40,140,110,'none',GYM(),'Качаться',gym]);
  let deco=[170,480].map(t=>d(0,t,W,150,walkw)+d(0,t+20,W,104,'#d8d8d0')+d(0,t+24,W,96,`${NOISE},#37393e`)+d(0,t+70,W,4,'repeating-linear-gradient(90deg,#f4d35e 0 34px,#0000 34px 62px)')).join('');
@@ -214,7 +204,7 @@ function waitBus(then){stop();head('Остановка');let n=10;
  const draw=()=>show(`<p style="text-align:center;margin-top:30px">Сидишь на лавке, ждёшь автобус</p><div class="big">${n}</div>`);draw();
  timers.push(setInterval(()=>{if(paused)return;if(--n)draw();else{stop();then()}},1000))}
 function buses(){head('Автобусы подъехали');
- show(`<div class="c"><b>🗺 Навигатор</b>${Object.entries(ROUTES).map(([n,r])=>`<small>№${n}: ${r.map(nm).join(', ')}</small>`).join('')}</div><p style="margin:10px 0">Билет 40 ₽</p><div class="row">${Object.keys(ROUTES).map(n=>btn('Сесть в №'+n,`ride(${n})`)).join('')}</div>`)}
+ show(`<div class="c"><b>🗺 Навигатор</b>${Object.entries(ROUTES).map(([n,r])=>`<small>№${n}: ${r.map(nm).join(', ')}</small>`).join('')}</div><p style="margin:10px 0">Билет 40 ₽</p><div class="row">${where===null?'':btn('🏠 Автобус домой','busHome()')}${Object.keys(ROUTES).map(n=>btn('Сесть в №'+n,`ride(${n})`)).join('')}</div>`)}
 window.ride=n=>{stop();G.money-=Math.min(G.money,40);G.food=Math.max(0,G.food-6);const r=ROUTES[n];let k=-1,c=0;
  const draw=()=>{head('Автобус №'+n);show(`<div style="font-size:80px;text-align:center">🚌</div><p style="text-align:center;margin:12px">${k<0?'Едем…':'Остановка: <b>'+nm(r[k])+'</b>'}</p><div class="row" style="justify-content:center">${k<0?'':btn('Выйти здесь','off()')}</div>`)};
  window.off=()=>{G.time=(G.time+1)%24;arrive(r[k])};draw();
@@ -223,13 +213,13 @@ const LOOK={0:['#f3c9a0','#8a7a66','🏚 🌳 🏚'],1:['#9fd3ff','#6d6d78','�
 function arrive(p){where=p;world(390,160)}
 function cafe(p){stop();head(p,1);const c=p=='Шаурма'?250:400,v=p=='Шаурма'?60:100;show(`<div class="row">${btn(`Поесть за ${c} ₽ (+${v}%)`,`eat(${c},${v})`,G.money<c)}</div>`)}
 window.eat=(c,v)=>{G.money-=c;G.food=Math.min(100,G.food+v);goBack();toast('Вкусно!')};
-function enter(p){if(G.food<15)return toast('Голодный! Заедь поесть');if(G.money<S[p][1])return toast('Не хватает на вход');
- shop=S[p];G.raids=(G.raids||0)+1;G.money-=shop[1];G.food-=15;stop();head(shop[0]);let n=10;const draw=()=>show(`<p style="text-align:center;margin-top:30px">Приготовься, скоро открытие</p><div class="big">${n}</div>`);draw();
+function enter(p){if(G.food<15)return toast('Голодный! Заедь поесть');if(ev()!='free'&&G.money<S[p][1])return toast('Не хватает на вход');
+ shop=S[p];G.raids=(G.raids||0)+1;G.money-=ev()=='free'?0:shop[1];G.food-=15;stop();head(shop[0]);let n=10;const draw=()=>show(`<p style="text-align:center;margin-top:30px">Приготовься, скоро открытие</p><div class="big">${n}</div>`);draw();
  timers.push(setInterval(()=>{if(paused)return;if(--n){draw();snd('tap')}else{stop();head(shop[0]);raid()}},1000))}
 function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
- const me={x:226,y:220},racks=[...Array(8)].map((_,i)=>({x:20+(i%4)*122,y:14+(i/4|0)*118,n:3}));
- const grans=[...Array(shop[5])].map((_,i)=>({x:20+i*68%440,y:i%2?90:220,s:0,w:0,to:null}));
- if(Math.random()<.5)for(let i=R(2);i<2;i++)grans.push({x:200+i*120,y:60,s:0,w:0,to:null,kid:1,hp:need()});
+ const me={x:226,y:220},racks=[...Array(8)].map((_,i)=>({x:20+(i%4)*122,y:14+(i/4|0)*118,n:ev()=='stock'?5:3}));
+ const grans=[...Array(ev()=='clean'?0:shop[5])].map((_,i)=>({x:20+i*68%440,y:i%2?90:220,s:0,w:0,to:null}));
+ if(ev()=='school'||Math.random()<.5)for(let i=ev()=='school'?-1:R(2);i<2;i++)grans.push({x:200+i*120,y:60,s:0,w:0,to:null,kid:1,hp:need()});
  $('s').classList.add('play');show(`<div id="floor" class="raid" style="transform:translateX(-50%) scale(${Math.min((SH-48)/330,(SW-260)/504)})"><b style="position:absolute;top:0;width:100%;text-align:center;opacity:.85">СЕКОНД ХЕНД «${shop[0]}»</b>${racks.map((r,i)=>`<div class="o" id="r${i}" style="left:${r.x}px;top:${r.y}px">${rack()}<small>3</small></div>`).join('')}${grans.map((g,i)=>`<div class="o" id="g${i}">${(g.kid?man('#ff7a00','#222').replace('</svg>','<rect x="2" y="28" width="9" height="16" rx="3" fill="#1d4ed8"/></svg>'):man(pick(COL),pick(['#c33','#557','#683']),1))}<small></small></div>`).join('')}<div class="o" id="me">${man('#ffd43b','#4a2c17')}<small></small></div></div>
  <div id="joy"><div id="knob"></div></div><button class="act" id="hit" style="top:40px;background:#ff6b6b">👊 Удар</button><button class="act" id="grab" style="top:166px">✋ Взять</button>`);
  $('hr').innerHTML=btn('В раздевалку','fitting()');
@@ -241,8 +231,7 @@ function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
  const J=stick();
  $('grab').onpointerdown=()=>{if(stun>0)return;if(bag.length>=8)return toast('Руки полные!');
   const i=racks.findIndex(r=>r.n&&near(me,r));if(i<0)return toast('Подойди к вешалке');
-  const x=item(shop[2],shop[4]);x.price=Math.max(100,Math.round(x.v*shop[3]*1.6/50)*50);bag.push(x);take(i);info();toast(`${x.e} ${x.t} ${x.n}`)};
- $('main').insertAdjacentHTML('beforeend',throwBtn());$('th').onpointerdown=()=>{chew()};
+  const E=ev(),x=E=='luck'?item(4,0,.9):item(shop[2],E=='fake'?.8:shop[4]);x.price=Math.max(100,Math.round(x.v*shop[3]*(E=='friday'?.8:1.6)/50)*50);bag.push(x);take(i);info();toast(`${x.e} ${x.t} ${x.n}`)};
  let cd=0;$('hit').onpointerdown=()=>{if(cd>0||stun>0)return;cd=12;
   $('me').firstChild.style.transform='rotate(25deg)';
   grans.forEach(g=>{if(dist(me,g)<60){if(g.kid&&--g.hp>0)return toast(`Школьник держится! Ещё ${g.hp}`);if(g.kid)g.hp=need();g.s=60;G.hits=(G.hits||0)+1;g.x=Math.max(0,Math.min(450,g.x+(g.x-me.x)*.8));toast('Бам! Бабка в нокауте')}})};
@@ -259,7 +248,7 @@ function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
     if(dist(me,g)<26&&stun<=0&&Math.random()<.08*k){stun=20;toast('Бабка огрела сумкой!')}}
    e.style.opacity=g.s?.6:1;put('g'+i,g)});
   $('me').style.opacity=stun>0?.5:1;raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
-function clues(x){const acc=.55+G.skill*.04,n=Math.min(4,1+(G.skill/3|0));
+function clues(x){if(G.skill>=30)return`<b style="color:var(--${x.f?'bad':'ok'})">Вердикт Меллстроя: ${x.f?'НЕ ЛЕГИТ':'ЛЕГИТ'}</b>`;const acc=.6+G.skill*.0135,n=Math.min(4,1+(G.skill/8|0));
  return CL.slice(0,n).map((c,i)=>{const truth=x.f?i!=x.n.length%4:false,bad=x.r[i]<acc?truth:!truth;return`<span style="color:var(--${bad?'bad':'ok'})">${c}: ${bad?'подозрительно':'норм'}</span>`}).join(' | ')}
 function card(x){return`<div class="c"><b>${x.e} ${x.t} ${x.n}</b><small>Рынок ≈ ${x.v} ₽</small><small>${clues(x)}</small>`}
 function fitting(){stop();head('Раздевалка: проверь и купи',1);
@@ -287,13 +276,13 @@ window.post=i=>{const x=G.inv[i],price=Math.round(+$('ap').value);if(!(price>0))
  x.id=x.id||Date.now();x.ad={at:Date.now()+15000+R(30000),t:$('at').value.trim()||x.t+' '+x.n,d:$('ad').value.trim(),price};x.wait=0;document.activeElement.blur();fit();chats();toast('Объявление опубликовано')};
 function chats(){sync();tabs(1,G.chats.map(c=>`<button class="g" style="display:block;width:100%;text-align:left;margin-bottom:6px" onclick="chat(${c.id},'${c.who}')">${c.neu?'🔵 ':c.done?'✔ ':''}<b>${c.who}</b> · ${esc(c.title||'')}<br><small>${esc(c.log.at(-1)[1])}</small></button>`).join('')||'<p>Пока никто не пишет</p>')}
 const find=(id,w)=>G.chats.find(c=>c.id===id&&c.who===w&&!c.done)||G.chats.find(c=>c.id===id&&c.who===w);
-window.chat=(id,w)=>{const c=find(id,w);if(!c)return chats();c.neu=0;const x=c.buy?c.x:own(c),a=`${id},'${w}'`;
+window.chat=(id,w)=>{const typed=$('cp')?.value,c=find(id,w);if(!c)return chats();c.neu=0;const x=c.buy?c.x:own(c),a=`${id},'${w}'`;
  const o=(t,n)=>btn(t,`${c.buy?'ask':'say'}(${a},${n})`,0,n?'g':'');
- const h=c.done||!x?'<small>Диалог завершён</small>':c.buy?o(`Беру за ${c.price} ₽`,0)+o('Скиньте фото бирок',1)+o('Дешевле отдадите?',2)
+ const h=c.typing?'<small>печатает…</small>':c.done||!x?'<small>Диалог завершён</small>':c.buy?o(`Беру за ${c.price} ₽`,0)+o('Скиньте фото бирок',1)+o('Дешевле отдадите?',2)
  :c.st==0?o('Да, актуально',0)+o('Висит же, значит да',1):c.st==1?o('Оригинал, скину бирки',0)+o('Честно, реплика',1)
  :o(`Отдаю за ${c.offer} ₽`,0)+o(`Только ${x.ad.price} ₽`,1)+`<input id="cp" type="number" inputmode="numeric" placeholder="Своя цена" style="width:130px">`+o('Предложить',2);
  tabs(1,`<b>${w}</b> · ${esc(c.title||'')}`+c.log.map(l=>`<p style="margin:4px 0;text-align:${l[0]?'right':'left'}"><span style="display:inline-block;padding:6px 10px;border-radius:12px;background:${l[0]?'#3b6fd4':'var(--card)'}">${esc(l[1])}</span></p>`).join('')
- +(c.chk?`<div class="c"><small>Легит чек по фото:</small><small>${clues(x)}</small></div>`:'')+`<div class="row">${h}</div><div class="row">${c.done?'':btn('Отказаться',`drop(${a},0)`,0,'g')}${btn('Удалить чат',`drop(${a},1)`,0,'g')}${btn('🚫 Блок',`drop(${a},2)`,0,'g')}</div>`);$('main').scrollTop=9999};
+ +(c.chk?`<div class="c"><small>Легит чек по фото:</small><small>${clues(x)}</small></div>`:'')+`<div class="row">${h}</div><div class="row">${c.done?'':btn('Отказаться',`drop(${a},0)`,0,'g')}${btn('Удалить чат',`drop(${a},1)`,0,'g')}${btn('🚫 Блок',`drop(${a},2)`,0,'g')}</div>`);$('main').scrollTop=9999;if(typed&&$('cp'))$('cp').value=typed};
 window.ask=(id,w,n)=>{const c=find(id,w);if(!c||c.done)return;
  if(n==0){if(G.money<c.price)return toast('Не хватает денег');G.money-=c.price;G.inv.push(c.x);G.feed=(G.feed||[]).filter(f=>f.id!==id);c.done=1;c.log.push([1,`Беру за ${c.price} ₽`],[0,'Договорились!']);toast('Куплено')}
  else if(n==1){c.chk=1;c.log.push([1,'Скиньте фото бирок'],[0,'Вот, смотрите'])}
@@ -317,7 +306,7 @@ window.say=(id,w,a)=>{const c=find(id,w);if(c.done)return;const x=own(c),price=x
  window.chat(id,w)};
 function sold(c,p){const x=own(c);let msg;(G.arch=G.arch||[]).unshift([x.ad?.t||x.n,p,'продано']);G.inv.splice(G.inv.indexOf(x),1);c.done=1;c.log.push([0,'Договорились, сделка закрыта']);
  if(x.f&&c.lie&&Math.random()<.7){const fine=Math.min(G.money,Math.round(p*.5));G.money-=fine;G.bad=(G.bad||0)+1;msg=`Паль! Возврат и штраф ${fine} ₽`}
- else{const got=Math.round(p*.9);G.money+=got;G.sold++;G.earned=(G.earned||0)+got;msg=`Продано! +${got} ₽`}
+ else{const got=Math.round(p*(ev()=='hype'?1.3:.9));G.money+=got;G.sold++;G.earned=(G.earned||0)+got;msg=`Продано! +${got} ₽`}
  window.chat(c.id,c.who);toast(msg)}
 function feed(){if(G.fd!==G.day){G.fd=G.day;G.feed=[...Array(6)].map(()=>{const x=item(4,.35);x.who=pick(NAMES);x.price=Math.round(x.v*(.4+Math.random()*.7)/100+1)*100;return x})}
  tabs(0,grid(G.feed.map((x,i)=>(G.blk||[]).includes(x.who)?'':box(`${x.e} ${x.t} ${x.n}`,`<small>${x.price} ₽ · продаёт ${x.who}</small>${x.chk?`<small>${clues(x)}</small>`:''}<div class="row">${btn('Купить',`get(${i})`,G.money<x.price)}${btn('Чек',`check(${i})`,x.chk,'g')+btn('Написать',`seller(${i})`,0,'g')}</div>`)),'На сегодня всё раскупили'))}
@@ -332,7 +321,7 @@ function tone(f,d,type='square',v=.05,t=0){ac=ac||new AudioContext();const o=ac.
 function snd(k){if(G.mute)return;try{({tap:()=>tone(500,.05,'sine'),coin:()=>{tone(988,.1);tone(1319,.25,'square',.05,.09)},bad:()=>tone(130,.4,'sawtooth',.1),hit:()=>tone(90,.15,'square',.2),horn:()=>{tone(392,.3);tone(494,.3)}})[k]()}catch(e){}}
 addEventListener('pointerdown',e=>{if(e.target.closest('button'))snd(e.target.id=='hit'?'hit':'tap')});
 setInterval(()=>{if(music&&!paused&&!G.mute)[262,330,392,330].forEach((f,i)=>tone(f*(G.time%2<1?1:1.33),.25,'triangle',.03,i*.25))},1000);
-function phone(){stop();head('Телефон',1);const A=[['Арито','🛍','#2fae5e','feed()'],['Карты','🗺','#3b82f6','navi()'],['Такси','🚕','#f5b400','taxi()'],['Квесты','⭐','#a855f7','quests()'],['Звук',G.mute?'🔇':'🔊','#64748b','G.mute=!G.mute;phone()'],['Одежда','🧥','#b45309','collection()'],['Настройки','⚙','#475569','sett()'],['ChatGPT','🤖','#10a37f','gpt()'],['Телеграм','✈','#2aabee','tg()'],['Пауза','⏸','#334155','pause(1)']];
+function phone(){stop();head('Телефон',1);const A=[['Арито','🛍','#2fae5e','feed()'],['Карты','🗺','#3b82f6','navi()'],['Такси','🚕','#f5b400','taxi()'],['Квесты','⭐','#a855f7','quests()'],['Звук',G.mute?'🔇':'🔊','#64748b','G.mute=!G.mute;phone()'],['Одежда','🧥','#b45309','collection()'],['Настройки','⚙','#475569','sett()'],['ChatGPT','🤖','#10a37f','gpt()'],['Телеграм','✈','#2aabee','tg()'],['Эвенты','🎉','#db2777','events()'],['Топ','🏆','#ca8a04','lead()'],['Пауза','⏸','#334155','pause(1)']];
  show(`<div style="width:236px;height:304px;margin:auto;border-radius:30px;background:#111;border:3px solid #c9ccd1;padding:6px 10px;text-align:center;box-shadow:0 8px 16px #000a"><div style="width:44px;height:5px;background:#444;border-radius:3px;margin:0 auto 4px"></div><div style="height:240px;background:radial-gradient(circle at 50% 30%,#5b8fd9,#101c3d);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:8px 2px"><small style="grid-column:1/-1;background:#0008">●●●● ${$('clk').textContent} 🔋${G.food}%</small>${A.map(a=>`<button class="app" onclick="${a[3]}"><i style="background:linear-gradient(#fff6 45%,#fff0 46%),${a[2]}">${a[1]}</i>${a[0]}</button>`).join('')}</div><button onclick="goBack()" style="width:34px;height:34px;border-radius:50%;background:#1c1c1c;color:#888;margin-top:4px;padding:0;border:2px solid #555">▢</button></div>`)}
 window.mus=()=>{music^=1;toast(music?'Музыка играет':'Музыка выключена')};
 window.mom=()=>{if(G.mom===G.day){snd('bad');return toast('Мама: сегодня уже давала!')}G.mom=G.day;const v=Math.random()<.2?0:200+R(5)*100;G.money+=v;snd(v?'coin':'bad');toast(v?`Мама дала ${v} ₽`:'Мама: сначала уберись в комнате');$('hr').textContent=`День ${G.day} ${G.money} ₽`;save()};
@@ -350,7 +339,7 @@ function paint(){const n=G.bg|0,e=$('s');document.documentElement.style.setPrope
  let st=$('ps')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'ps'}));st.textContent=Object.entries(G.pos||{}).map(([id,a])=>`#${id}{left:${a[0]|0}px!important;top:${a[1]|0}px!important;right:auto!important;bottom:auto!important}`).join('')}
 window.photo=f=>{if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,800/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  try{localStorage.setItem('sh_bg',c.toDataURL('image/jpeg',.7));G.bg=7;paint();save();toast('Фото поставлено')}catch(_){toast('Фото не сохранилось')}};im.src=URL.createObjectURL(f)};
-function keys(){head('Тащи кнопки',1);G.pos=G.pos||{};const D={joy:['🕹',14,SH-144],use:['Действие',SW-108,SH-108],th:['Насвай',14,60],ph:['📱',SW-108,SH-216],hit:['👊',SW-108,SH-216],grab:['✋',SW-108,SH-108]};
+function keys(){head('Тащи кнопки',1);G.pos=G.pos||{};const D={joy:['🕹',14,SH-144],use:['Действие',SW-108,SH-108],ph:['📱',SW-108,SH-216],hit:['👊',SW-108,SH-216],grab:['✋',SW-108,SH-108]};
  show(`<div id="ed" style="position:relative;height:300px"></div><button class="g" style="position:absolute;left:300px;bottom:10px" onclick="G.pos={};paint();keys()">Сбросить</button>`);
  for(const[id,v]of Object.entries(D)){const b=document.createElement('button'),a=G.pos[id]||[v[1],v[2]];let pos=[...a],l;b.textContent=v[0];
   b.style.cssText=`position:absolute;width:76px;height:76px;border-radius:50%;touch-action:none;left:${a[0]-12}px;top:${a[1]-6}px`;
@@ -364,12 +353,13 @@ window.exp=()=>{const c=$('code');c.value=JSON.stringify(G);c.select();const fai
  navigator.clipboard?navigator.clipboard.writeText(c.value).then(()=>toast('Код скопирован, сохрани его в заметки'),fail):fail()};
 window.imp=()=>{try{const d=JSON.parse($('code').value);if(!Number.isFinite(d.money)||!Array.isArray(d.inv))throw 0;
  d.inv=d.inv.map(x=>({...x,n:esc(x.n),t:esc(x.t),e:esc(x.e),v:+x.v||0}));
- G={money:d.money,str:Math.min(9,+d.str||0),debt:d.debt?{sum:+d.debt.sum||0,day:+d.debt.day||1}:null,blk:(Array.isArray(d.blk)?d.blk:[]).map(esc),col:Array.isArray(d.col)?d.col:[],arch:(Array.isArray(d.arch)?d.arch:[]).map(a=>[esc(a[0]),+a[1]||0,esc(a[2])]),ac:Array.isArray(d.ac)?d.ac:[],nas:+d.nas||0,time:+d.time||8,day:+d.day||1,q:Array.isArray(d.q)?d.q:[],food:Number.isFinite(d.food)?d.food:100,skill:+d.skill||1,inv:d.inv,sold:+d.sold||0,earned:+d.earned||0,bg:d.bg|0};paint();save();document.activeElement.blur();menu();toast('Загружено')}catch(e){toast('Код не подходит')}};
+ G={money:d.money,end:d.end?1:0,str:Math.min(9,+d.str||0),debt:d.debt?{sum:+d.debt.sum||0,day:+d.debt.day||1}:null,blk:(Array.isArray(d.blk)?d.blk:[]).map(esc),col:Array.isArray(d.col)?d.col:[],arch:(Array.isArray(d.arch)?d.arch:[]).map(a=>[esc(a[0]),+a[1]||0,esc(a[2])]),ac:Array.isArray(d.ac)?d.ac:[],nas:+d.nas||0,time:+d.time||8,day:+d.day||1,q:Array.isArray(d.q)?d.q:[],food:Number.isFinite(d.food)?d.food:100,skill:+d.skill||1,inv:d.inv,sold:+d.sold||0,earned:+d.earned||0,bg:d.bg|0};paint();save();document.activeElement.blur();menu();toast('Загружено')}catch(e){toast('Код не подходит')}};
 function ach(){head('Достижения',1);G.ac=G.ac||[];const e=G.earned,n=G.sold,r=G.raids,h=G.hits,x=G.taxis,d=G.day,m=G.money;
  const A=[['Первая продажа',n,1,200],['10 продаж',n,10,1500],['50 продаж',n,50,8000],['200 продаж',n,200,40000],['Первый забег',r,1,200],['20 забегов',r,20,3000],['100 забегов',r,100,20000],['Толкнул бабку',h,1,100],['50 бабок',h,50,4000],['300 бабок',h,300,25000],['Первое такси',x,1,200],['30 поездок на такси',x,30,5000],['День 3',d,3,500],['День 30',d,30,10000],['Заработать 5 000 ₽',e,5000,700],['Заработать 100 000 ₽',e,100000,10000],['Заработать миллион',e,1e6,100000],['На карте 50 000 ₽',m,50000,3000],['Легит 5',G.skill,5,2000],['Легит 10',G.skill,10,15000],['10 вещей в шкафу',G.inv.length,10,2000]];
  show('<div class="grid">'+A.map((a,i)=>{const v=a[1]||0,got=G.ac.includes(i);return`<div class="c"><b>${v>=a[2]?'🏆':'🔒'} ${a[0]}</b><small>${Math.min(v,a[2])}/${a[2]} · ${a[3]} ₽</small>${btn(got?'Получено':'Забрать',`G.ac.push(${i});G.money+=${a[3]};snd('coin');ach()`,got||v<a[2])}</div>`}).join('')+'</div>')}
-function train(){head('Прокачка легит чека',1);const c=G.skill*G.skill*1200,max=G.skill>=10;
- show(`<div class="c"><b>Уровень ${G.skill} из 10</b><p>Точность подсказок ${55+G.skill*4}%, деталей видно: ${Math.min(4,1+(G.skill/3|0))}</p>${btn(max?'Максимум':`Пройти курс за ${c} ₽`,`G.money-=${c};G.skill++;train()`,max||G.money<c)}</div>`)}
+function train(){stop();head('Курсы легит чека',1);const c=G.skill*400,max=G.skill>=30;
+ show(`<div class="c"><b>Уровень ${G.skill} из 30</b><p>${max?'Вердикт Меллстроя: 100% точность':`Точность подсказок ${Math.round(60+G.skill*1.35)}%. На 30 уровне: вердикт Меллстроя`}</p>${btn(max?'Максимум':`Пройти курс за ${c} ₽`,`G.money-=${c};G.skill++;train()`,max||G.money<c)}</div>`)}
+
 const O=[['Мешок микс',4000,5,2,.3,0],['Брендовый тюк',24000,6,3,.2,0],['Люкс-паллета',110000,6,4,.2,.4]];
 function opt(){head('Оптовый склад',1);
  show('<div class="grid">'+O.map((o,i)=>`<div class="c"><b>${o[0]}</b><small>Вещей: ${o[2]}. Без проверки, бывает паль.</small>${btn(o[1]+' ₽',`bulk(${i})`,G.money<o[1])}</div>`).join('')+'</div>')}
@@ -393,11 +383,31 @@ window.loan=v=>{G.money+=v;G.debt={sum:v,day:G.day+7};tchat(5);toast('Деньг
 window.repay=()=>{G.money-=G.debt.sum;G.debt=null;tchat(5);toast('Долг закрыт')};
 const sleep0=window.sleep;window.sleep=()=>{const day=G.day;sleep0();const d=G.debt;if(G.day>day&&d&&G.day>d.day){const t=Math.min(G.money,d.sum);G.money-=t;d.sum-=t;if(!d.sum)G.debt=null;home();toast(`Пирожочек забрал долг: ${t} ₽`)}};
 // «Назад» ведёт на предыдущий экран
+const EV={luck:['День удачи','В секондах нет пали и только дорогие бренды'],friday:['Чёрная пятница','Вещи в секонде вдвое дешевле'],hype:['Ажиотаж на Арито','Продажи на 30% дороже и без комиссии'],stock:['Большой завоз','На каждой вешалке по 5 вещей'],fake:['День пали','Почти всё дорогое в секонде паль'],clean:['Санитарный день','Бабок в секонде нет'],gift:['День подарков','Утром получаешь 1000 ₽'],free:['Свободный вход','Вход во все секонды бесплатный'],school:['Школьный набег','Школьников больше обычного']};
+function ev(d=G.day){return d%7==0?['luck','friday','hype','stock'][(d/7-1)%4]:['gift','clean','stock','school','free','hype','fake','friday'][(d-1)%8]}
+window.restart=()=>{G={money:1500,day:1,food:100,time:8,skill:1,inv:[],sold:0,mute:G.mute,bg:G.bg,pos:G.pos};save();pause(0);menu();toast('Новая игра!')};
+window.askNew=()=>{pause(1);$('pz').innerHTML=`<h2>Начать заново?</h2><p>Весь прогресс сотрётся.</p>${btn('Да, заново','restart()')}${btn('Отмена','pause(0)',0,'g')}`};
+function events(){stop();head(`Эвенты · день ${G.day}`,1);show(grid([...Array(100)].map((_,i)=>i+1).map(d=>box(`${d==G.day?'👉 ':''}День ${d}: ${EV[ev(d)][0]}`,`<small>${EV[ev(d)][1]}</small>`)),''))}
+// топ игроков через GitHub Issues
+function repo(){const u=location.hostname.match(/^(.+)\.github\.io$/),r=location.pathname.split('/')[1];return u?`${u[1]}/${r&&!r.includes('.')?r:u[1]+'.github.io'}`:''}
+function lead(){stop();head('Топ игроков',1);const r=repo();if(!r)return show('<p>Топ работает только на твоём сайте GitHub Pages.</p>');
+ const url=`https://github.com/${r}/issues/new?title=${encodeURIComponent(`TOP: Игрок | ${G.money|0} | ${G.day}`)}&body=${encodeURIComponent('Замени «Игрок» в заголовке на свой ник и нажми Submit.')}`;
+ const link=`<a href="${url}" target="_blank" style="color:var(--tag);font-weight:800">Отправить мой результат (${G.money} ₽)</a>`;show(link+'<p>Загружаю…</p>');
+ fetch(`https://api.github.com/repos/${r}/issues?state=all&per_page=100`).then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>{const L=a.map(i=>i.title.match(/^TOP:(.+)\|\s*(\d+)\s*\|\s*(\d+)/)).filter(Boolean).sort((p,q)=>q[2]-p[2]).slice(0,20);
+  show(link+(L.map((m,i)=>`<p style="margin:5px">${i+1}. <b>${esc(m[1].trim().slice(0,24))}</b>: ${+m[2]} ₽, день ${+m[3]}</p>`).join('')||'<p>Пока никого</p>'))}).catch(()=>show(link+'<p>Не получилось загрузить топ</p>'))}
+// сообщения приходят прямо в открытый чат
+['say','ask'].forEach(n=>{const f=window[n];window[n]=(id,w,a)=>{const c=find(id,w);if(!c||c.typing)return;const len=c.log.length,chat0=window.chat;window.chat=()=>{};try{f(id,w,a)}finally{window.chat=chat0}
+ const late=c.log.splice(len),mine=late.filter(l=>l[0]),his=late.filter(l=>!l[0]);c.log.push(...mine);const show_=()=>{const h=hist.at(-1);if(h?.[0]=='chat'&&h[1][0]===id)window.chat(id,w);else if(h?.[0]=='chats')window.chats()};
+ if(his.length){c.typing=1;setTimeout(()=>{c.typing=0;c.log.push(...his);c.neu=1;snd('tap');save();show_()},1500)}show_()}});
+// цель: миллион за 100 дней
+setInterval(()=>{if(paused||where=='menu'||G.end)return;const win=G.money>=1e6;if(!win&&G.day<=100)return;G.end=1;save();pause(1);
+ $('pz').innerHTML=`<h2>${win?'🏆 Миллион! Ты король ресейла':'⌛ 100 дней прошло'}</h2><p>День ${G.day}, на карте ${G.money} ₽</p>${btn('Играть дальше','pause(0)')}${btn('Начать заново','restart()',0,'g')}`},1000);
+window.busHome=()=>{stop();G.money-=Math.min(G.money,40);head('Автобус домой');show('<div style="font-size:80px;text-align:center">🚌</div><p style="text-align:center">Едем домой…</p>');timers.push(setTimeout(()=>{G.time=(G.time+1)%24;street()},3000))};
 const hist=[];
-['phone','pc','feed','chats','arito','pickAd','profile','chat','ad','navi','taxi','quests','opt','train','closet','sett','ach','gym','elka','gpt','tg','tchat','keys','archive','collection','dealer','client'].forEach(n=>{const f=window[n];window[n]=(...a)=>{if(n=='chats'&&hist.at(-1)?.[0]=='ad')hist.pop();const i=hist.findIndex(h=>h[0]==n);if(i>=0)hist.length=i;hist.push([n,a]);return f(...a)}});
+['phone','pc','feed','chats','arito','pickAd','profile','chat','ad','navi','taxi','quests','opt','train','closet','sett','ach','gym','elka','gpt','tg','tchat','keys','archive','collection','events','lead'].forEach(n=>{const f=window[n];window[n]=(...a)=>{if(n=='chats'&&hist.at(-1)?.[0]=='ad')hist.pop();const i=hist.findIndex(h=>h[0]==n);if(i>=0)hist.length=i;hist.push([n,a]);return f(...a)}});
 ['walk','menu'].forEach(n=>{const f=window[n];window[n]=(...a)=>{hist.length=0;return f(...a)}});
 window.goBack=()=>{hist.pop();const p=hist.pop();if(p)return window[p[0]](...p[1]);where=='menu'?menu():walk(...last_)};
-setInterval(()=>{if(paused||where=='menu')return;const n=G.chats?.length||0,first=G.chats?.[0];sync();if(G.chats[0]&&G.chats[0]!==first){snd('coin');toast('Новое сообщение на Арито')}},3000);
+setInterval(()=>{if(paused||where=='menu')return;const n=G.chats?.length||0,first=G.chats?.[0];sync();if(G.chats[0]&&G.chats[0]!==first){snd('coin');toast('Новое сообщение на Арито');if(hist.at(-1)?.[0]=='chats')chats()}},3000);
 const say0=window.say;window.say=(id,w,n)=>{const c=find(id,w),len=c?.log.length;say0(id,w,n);if(c?.type&&!c.done&&c.log.length>len&&G.chats.includes(c)){c.log.push([0,pick(MAD[c.type])]);window.chat(id,w)}};
 paint();menu();
 </script></body></html>
