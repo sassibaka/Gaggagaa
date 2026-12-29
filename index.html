@@ -61,7 +61,7 @@ header{position:relative;z-index:1500;pointer-events:none;text-shadow:0 1px 3px 
 .o svg{filter:none}#wr>div.art{filter:none}.art em{display:none}#wr{will-change:transform}
 .car{left:0;animation-name:dr}@keyframes dr{from{transform:translateX(-90px)}to{transform:translateX(1700px)}}
 #s.play{animation:none}
-.car.wc{animation:dr2 12s linear infinite}@keyframes dr2{from{transform:translateX(-90px)}to{transform:translateX(1100px)}}
+.car.wc{animation:dr2 6s linear infinite}@keyframes dr2{from{transform:translateX(-90px)}to{transform:translateX(1100px)}}
 .app{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;line-height:12px;white-space:nowrap;font-size:9px}.app i{display:flex;align-items:center;justify-content:center;flex:none;line-height:1;font-size:22px;font-style:normal;margin:0 0 3px;overflow:hidden}
 .tiles .w{grid-column:span 2}
 </style></head><body>
@@ -84,19 +84,20 @@ const T=[['Поло','👕'],['Лонгслив','👕'],['Жилетка','🦺
 const S=[['Бабушкин сундук',0,2,.12,.15,1],['Мега Хенд',300,3,.18,.2,3],['Всё по весу',900,3,.14,.35,7],['Рынок «У вокзала»',1500,4,.1,.65,5],['Евро-сток',4000,3,.3,.08,0],['Винтаж-подвал',9000,4,.28,.2,3],['Люкс-комиссионка',25000,4,.4,.1,2]];
 const CL=['Бирка','Швы','Фурнитура','Нашивка'];
 
-let G={money:1500,day:1,food:100,nas:0,time:8,skill:1,inv:[],sold:0};
+let G={money:1500,day:1,food:100,hp:5,nas:0,time:8,skill:1,inv:[],sold:0};
 try{G=Object.assign(G,JSON.parse(localStorage.getItem('sh')))}catch(e){}
 const save=()=>{try{G.col=[...new Set([...(G.col||[]),...G.inv.map(x=>x.n)])];localStorage.setItem('sh',JSON.stringify(G))}catch(e){}};
 let raf=0,timers=[],bag=[],shop;
 const stop=()=>{cancelAnimationFrame(raf);$('s').classList.remove('play');timers.forEach(clearInterval);timers=[]};
 function toast(t){if(/Продано|Куплено/.test(t))snd('coin');else if(/штраф|огрела|ушёл/.test(t))snd('bad');$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2000)}
-function head(t,back){$('pb').style.display=$('clk').style.display=where=='menu'?'none':'';$('hl').innerHTML=back?`<button class="g" onclick="goBack()">Назад</button> ${t}`:t;$('hr').textContent=`День ${G.day}/100  🍔${G.food}%  ${G.money} ₽  👁${G.skill}`;save()}
+function head(t,back){$('pb').style.display=$('clk').style.display=where=='menu'?'none':'';$('hl').innerHTML=back?`<button class="g" onclick="goBack()">Назад</button> ${t}`:t;$('hr').textContent=`❤${G.hp} День ${G.day}/100 🍔${G.food}%  ${G.money} ₽  👁${G.skill}`;save()}
 const show=h=>{$('main').innerHTML=h;$('main').scrollTop=0};
 const btn=(t,f,off,c='')=>`<button class="${c}" onclick="${f}" ${off?'disabled':''}>${t}</button>`;
 
 const CK={чёрный:1.1,серый:1.05,белый:1,бежевый:1,синий:.95,зелёный:.9,красный:.85,жёлтый:.75,розовый:.65},SK={S:1,M:1.1,L:1.05,XL:.8,XXL:.7};
-function upd(x){x.t=`${x.kind} ${x.sz}, ${x.col}${x.def?', ⚠ '+x.def:''}`;x.v=Math.max(100,Math.round(x.base*CK[x.col]*SK[x.sz]*(x.def?.6:1)/100)*100);return x}
-function vary(x){x.kind=x.t;x.base=x.v;x.col=pick(Object.keys(CK));x.sz=pick(Object.keys(SK));x.def=Math.random()<.2?pick(['пятна','дырка']):'';return upd(x)}
+const ONE=['Кепка','Шапка','Сумка','Шарф'],size=k=>k=='Кроссы'?String(36+R(11)):ONE.includes(k)?'one size':pick(Object.keys(SK));
+function upd(x){x.t=`${x.kind} ${x.sz}, ${x.col}${x.def?', ⚠ '+x.def:''}`;x.v=Math.max(100,Math.round(x.base*CK[x.col]*(SK[x.sz]||(x.sz>=40&&x.sz<=43?1.1:+x.sz?.85:1))*(x.def?.6:1)/100)*100);return x}
+function vary(x){x.kind=x.t;x.base=x.v;x.col=pick(Object.keys(CK));x.sz=size(x.kind);x.def=Math.random()<.2?pick(['пятна','дырка']):'';return upd(x)}
 window.fix=i=>{const x=G.inv[i],c=x.def=='пятна'?500:400;if(G.money<c)return toast('Не хватает денег');G.money-=c;if(x.def=='пятна')x.col=pick(['чёрный','серый']);x.def='';upd(x);save();closet();toast('Как новая!')};
 function item(max,fake,boost){const lucky=boost==.9;
  let tier=1,r=Math.random();if(r>.45)tier=2;if(r>.75)tier=3;if(r>.93-(boost||0))tier=4;tier=lucky?3+R(2):Math.min(tier,max);
@@ -107,7 +108,7 @@ const svg=(w,h,b)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${b}
 const man=(body,hair,granny)=>svg(44,58,`<ellipse cx="22" cy="55" rx="15" ry="3" fill="#0005"/><g class="leg"><rect x="13" y="42" width="7" height="12" rx="3" fill="#34405e"/><rect x="11" y="51" width="10" height="5" rx="2" fill="#eee"/></g><g class="leg b"><rect x="24" y="42" width="7" height="12" rx="3" fill="#2b3550"/><rect x="23" y="51" width="10" height="5" rx="2" fill="#ddd"/></g><path d="M8 46Q6 25 22 25T36 46Z" fill="${body}"/><path d="M27 26Q37 30 36 46H28Z" fill="#0003"/><path d="M9 33l-4 11M35 33l4 11" stroke="${body}" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="17" r="12" fill="#f3c6a0"/><circle cx="14" cy="21" r="2.5" fill="#e8897a88"/><circle cx="30" cy="21" r="2.5" fill="#e8897a88"/>${granny?`<path d="M8 20Q5 1 22 2T36 20L31 11Q22 7 13 11Z" fill="${hair}"/><path d="M14 17h6h-6m10 0h6M20 17h4" stroke="#333" stroke-width="2"/><rect x="31" y="36" width="12" height="12" rx="3" fill="#7a3b2e"/>`:`<path d="M10 16Q8 1 23 3T34 13Q22 8 10 16Z" fill="${hair}"/><circle cx="18" cy="18" r="1.8"/><circle cx="27" cy="18" r="1.8"/><path d="M19 23q3 3 7 0" stroke="#933" fill="none"/>`}`);
 const COL=['#e4572e','#2e86ab','#3b7a57','#222831','#f2c14e','#8e5bb5','#ddd6c8'];
 const rack=()=>svg(86,66,`<path d="M5 62V8H81V62" stroke="url(#mt)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="6" cy="63" r="3" fill="#222"/><circle cx="80" cy="63" r="3" fill="#222"/>`+[0,1,2,3].map(i=>{const x=10+i*17;return`<path d="M${x+9} 8v7" stroke="#eee"/><path d="M${x+5} 15h8l8 8-4 5-2-2v26H${x+3}V26l-2 2-4-5Z" fill="${pick(COL)}" stroke="#0006"/><path d="M${x+11} 18h2l8 8-4 5-2-2v22h-4Z" fill="#0003"/><path d="M${x+5} 24v26" stroke="#fff4" stroke-width="2"/>`}).join(''));
-function menu(){stop();where='menu';
+function menu(){stop();where='menu';G.inv.forEach(x=>{if(x.kind&&(x.kind=='Кроссы'&&SK[x.sz]||ONE.includes(x.kind)&&x.sz!='one size')){x.sz=size(x.kind);upd(x)}});
  if(G.money<300&&!G.inv.length){G.money+=300;toast('Мама дала 300 ₽ на старт')}
  head('Цель: 1 000 000 ₽ за 100 дней');
  const t=(n,d,f,c='g')=>`<button class="${c}" onclick="${f}">${n}<small>${d}</small></button>`;
@@ -166,17 +167,27 @@ function elka(){stop();head('Ёлка',1);const draw=()=>{const n=new Date(),t=n
  show(`<div class="c" style="margin:40px auto;width:420px;text-align:center;align-items:center"><b>🎄 До Нового года осталось</b><h2>${f(864e5,999)} дн. ${f(36e5,24)} ч. ${f(6e4,60)} мин. ${f(1e3,60)} с</h2></div>`)};draw();timers.push(setInterval(draw,1000))}
 const need=()=>10-(G.str||0);
 function gym(){stop();head('Качалка',1);show(`<div class="c"><b>Сила: ${G.str||0} из 9</b><p>Школьник ложится с ${need()} ударов.</p>${btn((G.str||0)>=9?'Ты и так машина':'Выйти на спарринг (еда -10%)','fight()',(G.str||0)>=9)}</div>`)}
-window.fight=()=>{if(G.food<15)return toast('Сначала поешь');stop();G.food-=10;let hp=12+(G.str||0)*3,t=8;const who=pick(['Здоровяк Витя','Боксёр Арсен','Тренер Жора']);
- const draw=()=>show(`<p style="text-align:center">${who}: ❤ ${hp} · ⏱ ${t} с</p><button style="display:block;margin:20px auto;width:200px;height:120px;font-size:30px" onpointerdown="punch()">👊 Удар</button>`);
- window.punch=()=>{snd('hit');if(--hp<=0){stop();G.str=(G.str||0)+1;gym();toast('Победа! Ты стал сильнее');save()}else draw()};draw();
- timers.push(setInterval(()=>{if(paused)return;if(--t<=0){stop();gym();toast('Проиграл, попробуй ещё')}else draw()},1000))};
+window.fight=()=>{if(G.food<15)return toast('Сначала поешь');stop();G.food-=10;const who=pick(['Здоровяк Витя','Боксёр Арсен','Тренер Жора']),max=8+(G.str||0)*2;
+ let fh=max,mh=5,cd=0,wind=0,rest=20,block=0,last=performance.now();const me={x:90,y:130},f={x:340,y:130};$('s').classList.add('play');
+ show(`<div id="floor" class="raid" style="transform:translateX(-50%) scale(${Math.min((SH-48)/330,(SW-260)/504)});background:radial-gradient(#e8e4da,#b9b2a4)">${[44,64,84].map((y,i)=>`<div style="position:absolute;left:14px;top:${y}px;width:468px;height:${200-i*4}px;border:4px solid ${['#d62828','#fff','#1d4ed8'][i]};border-radius:6px"></div>`).join('')}${[[6,30],[470,30],[6,240],[470,240]].map(a=>`<div style="position:absolute;left:${a[0]}px;top:${a[1]}px;width:20px;height:52px;border-radius:6px;background:#222"></div>`).join('')}<b id="bars" style="position:absolute;top:6px;width:100%;text-align:center;color:#111"></b><div class="o" id="me"><div style="zoom:1.5">${man('#ffd43b','#4a2c17')}</div></div><div class="o" id="foe"><div style="zoom:1.5">${man('#d62828','#111')}</div><small></small></div></div>
+ <div id="joy"><div id="knob"></div></div><button class="act" id="hit" style="background:#ff6b6b">👊 Удар</button><button class="act" id="grab">🛡 Блок</button>`);
+ const J=stick(),bars=()=>$('bars').textContent=`Ты ${'❤'.repeat(Math.max(0,mh))}   |   ${who}: ${fh}/${max}`;bars();
+ const near=()=>Math.hypot(me.x-f.x,me.y-f.y)<72,end=(win)=>{if(win){G.str=(G.str||0)+1;save()}gym();toast(win?'Нокаут! Ты стал сильнее':'Тебя отправили в нокдаун')};
+ $('grab').onpointerdown=()=>{block=14};
+ $('hit').onpointerdown=()=>{if(cd>0)return;cd=6;$('me').firstChild.style.transform='translateX(14px)';if(near()){fh--;snd('hit');f.x=Math.min(400,f.x+14);bars();if(fh<=0)end(1)}};
+ const step=now=>{const k=paused?0:Math.min(3,(now-last)/50);last=now;if(!$('foe'))return;cd-=k;block-=k;if(cd<2)$('me').firstChild.style.transform='';
+  me.x=Math.max(20,Math.min(400,me.x+J.x*10*k));me.y=Math.max(40,Math.min(200,me.y+J.y*10*k));const l=$('foe').lastChild;
+  if(wind>0){if((wind-=k)<=0){if(near()){if(block>0)toast('Заблокировал!');else{mh--;snd('hit');me.x=Math.max(20,me.x-30);bars();if(mh<=0)return end(0)}}rest=18}}
+  else if((rest-=k)<=0){if(near())wind=Math.max(8,14-(G.str||0)*.5);else{f.x+=Math.sign(me.x+55-f.x)*4*k;f.y+=Math.sign(me.y-f.y)*3*k}}
+  l.textContent=wind>0?'❗':'';for(const[id,o]of[['me',me],['foe',f]])$(id).style.transform=`translate3d(${o.x}px,${o.y}px,0)`;
+  $('me').style.opacity=block>0?.6:1;raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
 function home(){where=null;walk('Дом','linear-gradient(#0000 0 36%,#3b2718 36% 38%,#0000 38%),linear-gradient(#0000 38%,#a9713f 38%),repeating-linear-gradient(90deg,#8fa3c7 0 26px,#8599bf 26px 52px)',[
  [10,10,100,136,'none',WARD(),'Открыть',closet],[150,46,110,100,'none',DESK(),'Сесть',pc],
  [300,82,140,90,'none',BED(),'Спать',sleep],[610,12,62,134,'none',DOOR(),'Выйти',street],[505,180,70,86,'none',MOM(),'Попросить',mom],[170,180,80,116,'none',TREE(),'Посмотреть',elka]],330,200,
  `<div style="position:absolute;left:312px;top:0;width:110px;height:58px;border:6px solid #eee;background:linear-gradient(135deg,#bfe3ff,#5b8fd9)"></div><div style="position:absolute;left:487px;top:14px;width:80px;height:96px;border:5px solid #222;background:linear-gradient(160deg,#ffd43b,#ff6b6b,#8e5bb5)"></div><div style="position:absolute;left:150px;top:190px;width:300px;height:90px;border-radius:50%;background:radial-gradient(#c2453d 0 40%,#f2c14e 41% 50%,#7a2f2a 51%)"></div>`,700,300)}
 function closet(){stop();head('Шкаф',1);show(btn('🧥 Коллекция','collection()')+'<div class="grid">'+G.inv.map((x,i)=>card(x)+(x.def?btn(x.def=='пятна'?'Покрасить 500 ₽':'Зашить 400 ₽',`fix(${i})`):'')+btn(x.ad?'Уже на Арито':'Продать',`ad(${i})`,x.ad)+'</div>').join('')+'</div>'+(G.inv.length?'':'<p>Шкаф пустой. Пора в секонд.</p>'))}
 function pc(){stop();head('Комп',1);show(`<div class="row">${btn('Арито','arito()')}${btn('Оптовый склад','opt()')}${btn('Курсы легит чека','train()')}</div>`)}
-function sleep(){if(!night())return toast('Спать можно только ночью, с 21:00');G.day++;G.time=8;if(ev()=='gift')G.money+=1000;setTimeout(()=>ev()&&toast('Эвент: '+EV[ev()][0]),2300);G.food=Math.max(30,G.food-15);G.inv.forEach(x=>x.fail=0);
+function sleep(){if(!night())return toast('Спать можно только ночью, с 21:00');G.day++;G.time=8;G.hp=5;if(ev()=='gift')G.money+=1000;setTimeout(()=>ev()&&toast('Эвент: '+EV[ev()][0]),2300);G.food=Math.max(30,G.food-15);G.inv.forEach(x=>x.fail=0);
  if(G.money<300&&!G.inv.length)G.money+=300;home();toast('Наступил день '+G.day)}
 const ROUTES={3:[0,'Шаурма',1],7:[2,3,'Столовая'],12:[4,5,6]};
 const nm=p=>typeof p=='number'?S[p][0]:p;
@@ -186,7 +197,7 @@ const NOISE=(()=>{const c=document.createElement('canvas');c.width=c.height=96;c
 function world(x,y){const W=1000,d=(l,t,w,h,b)=>`<div style="position:absolute;left:${l}px;top:${t}px;width:${w}px;height:${h}px;background:${b}"></div>`;
  const walkw=`repeating-linear-gradient(90deg,#0003 0 2px,#0000 2px 26px),${NOISE},#9a9a94`,stop=()=>waitBus(buses),q=where,n=typeof q=='number';
  const objs=q===null?[[30,46,70,118,'none',HOUSE(),'Войти',home],[120,16,270,150,'none',STOP().replace('width="140" height="90"','width="270" height="150"'),'Сесть',stop]]
-  :[[330,40,170,124,'none',SHOP(n?'СЕКОНД ХЕНД':'КАФЕ',nm(q)+(n?` · ${S[q][1]} ₽`:''),n),'Зайти',()=>n?enter(q):cafe(q)],[520,74,140,90,'none',STOP(),'Сесть',stop]];
+  :[[330,40,170,124,'none',SHOP(n?'СЕКОНД ХЕНД':'КАФЕ',nm(q)+(n?` · ${S[q][1]} ₽ · ${hrs(q)}`:''),n),'Зайти',()=>n?enter(q):cafe(q)],[520,74,140,90,'none',STOP(),'Сесть',stop]];
  if(q!==null&&!n){const k=q=='Шаурма'?0:3;objs.push([720,40,170,124,'none',SHOP('СЕКОНД ХЕНД',S[k][0],1),'Зайти',()=>enter(k)])}
  if(q===null)objs.push([570,40,140,110,'none',GYM(),'Качаться',gym]);
  let deco=[170,480].map(t=>d(0,t,W,150,walkw)+d(0,t+20,W,104,'#d8d8d0')+d(0,t+24,W,96,`${NOISE},#37393e`)+d(0,t+70,W,4,'repeating-linear-gradient(90deg,#f4d35e 0 34px,#0000 34px 62px)')).join('');
@@ -196,7 +207,7 @@ function world(x,y){const W=1000,d=(l,t,w,h,b)=>`<div style="position:absolute;l
   else{CITY.push([l-4,top,128,136]);deco+=d(l,top,120,136,`repeating-linear-gradient(0deg,#0000 0 10px,#ffe9a8cc 10px 22px,#0000 22px 30px),repeating-linear-gradient(90deg,${c} 0 10px,#0006 10px 24px,${c} 24px 30px)`)+d(l-4,top-6,128,8,'#333')}}
  const brick='repeating-linear-gradient(0deg,#0006 0 3px,#0000 3px 18px),repeating-linear-gradient(90deg,#8d4b3c 0 30px,#6f382d 30px 33px)';
  for(const l of[0,W-24]){deco+=d(l,0,24,H_,brick);CITY.push([l,0,24,H_])}
- deco+='<i class="car wc" style="top:222px;bottom:auto"></i><i class="car wc" style="top:560px;bottom:auto;animation-duration:17s;filter:hue-rotate(200deg)"></i>';
+ deco+='<i class="car wc" style="top:222px;bottom:auto"></i><i class="car wc" style="top:560px;bottom:auto;animation-duration:8s;filter:hue-rotate(200deg)"></i>';
  walk('Город',`${NOISE},#5d8a4a`,objs,x,y,deco,W,H_)}
 const H_=700;
 function street(){where=null;world(50,150)}
@@ -204,7 +215,7 @@ function waitBus(then){stop();head('Остановка');let n=10;
  const draw=()=>show(`<p style="text-align:center;margin-top:30px">Сидишь на лавке, ждёшь автобус</p><div class="big">${n}</div>`);draw();
  timers.push(setInterval(()=>{if(paused)return;if(--n)draw();else{stop();then()}},1000))}
 function buses(){head('Автобусы подъехали');
- show(`<div class="c"><b>🗺 Навигатор</b>${Object.entries(ROUTES).map(([n,r])=>`<small>№${n}: ${r.map(nm).join(', ')}</small>`).join('')}</div><p style="margin:10px 0">Билет 40 ₽</p><div class="row">${where===null?'':btn('🏠 Автобус домой','busHome()')}${Object.keys(ROUTES).map(n=>btn('Сесть в №'+n,`ride(${n})`)).join('')}</div>`)}
+ show(`<div class="c"><b>🗺 Навигатор</b>${Object.entries(ROUTES).map(([n,r])=>`<small>№${n}: ${r.map(lab).join(', ')}</small>`).join('')}</div><p style="margin:10px 0">Билет 40 ₽</p><div class="row">${btn('⏳ Подождать час','G.time=(G.time+1)%24;tickClock();buses()',0,'g')}${where===null?'':btn('🏠 Автобус домой','busHome()')}${Object.keys(ROUTES).map(n=>btn('Сесть в №'+n,`ride(${n})`)).join('')}</div>`)}
 window.ride=n=>{stop();G.money-=Math.min(G.money,40);G.food=Math.max(0,G.food-6);const r=ROUTES[n];let k=-1,c=0;
  const draw=()=>{head('Автобус №'+n);show(`<div style="font-size:80px;text-align:center">🚌</div><p style="text-align:center;margin:12px">${k<0?'Едем…':'Остановка: <b>'+nm(r[k])+'</b>'}</p><div class="row" style="justify-content:center">${k<0?'':btn('Выйти здесь','off()')}</div>`)};
  window.off=()=>{G.time=(G.time+1)%24;arrive(r[k])};draw();
@@ -212,8 +223,9 @@ window.ride=n=>{stop();G.money-=Math.min(G.money,40);G.food=Math.max(0,G.food-6)
 const LOOK={0:['#f3c9a0','#8a7a66','🏚 🌳 🏚'],1:['#9fd3ff','#6d6d78','🏬 🚗 🏬'],2:['#c9d1d9','#77706a','🏭 📦 🏭'],3:['#ffd27a','#9b7b55','⛺ 🍉 ⛺'],4:['#b5e8d5','#5f6670','🏢 🌲 🏢'],5:['#3f3d6b','#4a3b3b','🧱 🎸 🧱'],6:['#e8c6ef','#444','🏛 ⛲ 🏛'],'Шаурма':['#ffb4a2','#666','🌯 🚕 🏪'],'Столовая':['#d9f0a3','#70695f','🏫 🌳 🚲']};
 function arrive(p){where=p;world(390,160)}
 function cafe(p){stop();head(p,1);const c=p=='Шаурма'?250:400,v=p=='Шаурма'?60:100;show(`<div class="row">${btn(`Поесть за ${c} ₽ (+${v}%)`,`eat(${c},${v})`,G.money<c)}</div>`)}
-window.eat=(c,v)=>{G.money-=c;G.food=Math.min(100,G.food+v);goBack();toast('Вкусно!')};
-function enter(p){if(G.food<15)return toast('Голодный! Заедь поесть');if(ev()!='free'&&G.money<S[p][1])return toast('Не хватает на вход');
+window.eat=(c,v)=>{G.money-=c;G.hp=Math.min(5,G.hp+2);G.food=Math.min(100,G.food+v);goBack();toast('Вкусно!')};
+const OPEN=[9,11,13,15,10,17,12],hrs=p=>`${OPEN[p]}:00–${OPEN[p]+3}:00`,lab=p=>typeof p=='number'?`${nm(p)} (${hrs(p)})`:p;
+function enter(p){if(G.time<OPEN[p])return toast(`Ещё закрыто, откроется в ${OPEN[p]}:00`);if(G.time>=OPEN[p]+3)return toast('Опоздал, говноед! Приходи завтра');if(G.food<15)return toast('Голодный! Заедь поесть');if(ev()!='free'&&G.money<S[p][1])return toast('Не хватает на вход');
  shop=S[p];G.raids=(G.raids||0)+1;G.money-=ev()=='free'?0:shop[1];G.food-=15;stop();head(shop[0]);let n=10;const draw=()=>show(`<p style="text-align:center;margin-top:30px">Приготовься, скоро открытие</p><div class="big">${n}</div>`);draw();
  timers.push(setInterval(()=>{if(paused)return;if(--n){draw();snd('tap')}else{stop();head(shop[0]);raid()}},1000))}
 function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
@@ -223,7 +235,7 @@ function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
  $('s').classList.add('play');show(`<div id="floor" class="raid" style="transform:translateX(-50%) scale(${Math.min((SH-48)/330,(SW-260)/504)})"><b style="position:absolute;top:0;width:100%;text-align:center;opacity:.85">СЕКОНД ХЕНД «${shop[0]}»</b>${racks.map((r,i)=>`<div class="o" id="r${i}" style="left:${r.x}px;top:${r.y}px">${rack()}<small>3</small></div>`).join('')}${grans.map((g,i)=>`<div class="o" id="g${i}">${(g.kid?man('#ff7a00','#222').replace('</svg>','<rect x="2" y="28" width="9" height="16" rx="3" fill="#1d4ed8"/></svg>'):man(pick(COL),pick(['#c33','#557','#683']),1))}<small></small></div>`).join('')}<div class="o" id="me">${man('#ffd43b','#4a2c17')}<small></small></div></div>
  <div id="joy"><div id="knob"></div></div><button class="act" id="hit" style="top:40px;background:#ff6b6b">👊 Удар</button><button class="act" id="grab" style="top:166px">✋ Взять</button>`);
  $('hr').innerHTML=btn('В раздевалку','fitting()');
- const info=()=>$('hl').textContent=`⏱ ${t} с   🛍 ${bag.length}/8`;info();
+ const info=()=>$('hl').textContent=`❤ ${G.hp}   🛍 ${bag.length}/8   на полках: ${racks.reduce((a,r)=>a+r.n,0)}`;info();
  const put=(id,o)=>{$(id).style.transform=`translate3d(${o.x}px,${o.y}px,0)`;$(id).style.zIndex=o.y+60|0};
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const near=(o,r)=>dist(o,{x:r.x+21,y:r.y+26})<70;
@@ -236,7 +248,7 @@ function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
   $('me').firstChild.style.transform='rotate(25deg)';
   grans.forEach(g=>{if(dist(me,g)<60){if(g.kid&&--g.hp>0)return toast(`Школьник держится! Ещё ${g.hp}`);if(g.kid)g.hp=need();g.s=60;G.hits=(G.hits||0)+1;g.x=Math.max(0,Math.min(450,g.x+(g.x-me.x)*.8));toast('Бам! Бабка в нокауте')}})};
  const step=now=>{const k=paused?0:Math.max(0,Math.min(3,(now-last)/50));last=now;
-  if((acc+=k)>=20){acc-=20;t--;info();if(t<=0)return fitting()}
+  if((acc+=k)>=20){acc-=20;info();if(!racks.some(r=>r.n))return fitting()}
   if((cd-=k)<8)$('me').firstChild.style.transform='';
   if(stun>0){stun-=k;vx=vy=0}else{const q=Math.min(1,k*.9);vx+=(J.x*13-vx)*q;vy+=(J.y*13-vy)*q;move(me,Math.max(0,Math.min(450,me.x+vx*k)),Math.max(-8,Math.min(232,me.y+vy*k)),racks.map(r=>[r.x+6,r.y+20,74,40]))}
   put('me',me);$('me').classList.toggle('mv',!!(J.x||J.y));
@@ -245,7 +257,7 @@ function raid(){bag=[];let t=10,vx=0,vy=0,acc=0,last=performance.now(),stun=0;
     if(!g.to||!g.to.n){const a=racks.filter(r=>r.n);g.to=a.length?pick(a):null}
     if(g.to){const dx=g.to.x+21-g.x,dy=g.to.y+32-g.y,l=Math.hypot(dx,dy);
      if(l>8){g.x+=dx/l*3*k;g.y+=dy/l*3*k}else if((g.w+=k)>40){take(racks.indexOf(g.to));g.w=0;g.to=null}}
-    if(dist(me,g)<26&&stun<=0&&Math.random()<.08*k){stun=20;toast('Бабка огрела сумкой!')}}
+    if(dist(me,g)<26&&stun<=0&&Math.random()<.08*k){stun=20;toast('Бабка огрела сумкой! −1 ❤');hurt(1,'Бабка оказалась сильнее');info()}}
    e.style.opacity=g.s?.6:1;put('g'+i,g)});
   $('me').style.opacity=stun>0?.5:1;raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function clues(x){if(G.skill>=30)return`<b style="color:var(--${x.f?'bad':'ok'})">Вердикт Меллстроя: ${x.f?'НЕ ЛЕГИТ':'ЛЕГИТ'}</b>`;const acc=.6+G.skill*.0135,n=Math.min(4,1+(G.skill/8|0));
@@ -331,7 +343,7 @@ window.quests=()=>{stop();head('Квесты',1);G.q=G.q||[];const Q=[['Прод
 window.taxi=()=>{stop();head('Такси, 200 ₽',1);show('<div class="row">'+['home',...Object.values(ROUTES).flat()].map(d=>btn(d=='home'?'🏠 Домой':nm(d),`call(${typeof d=='string'?`'${d}'`:d})`,G.money<200)).join('')+'</div>')};
 window.call=d=>{stop();G.money-=200;G.taxis=(G.taxis||0)+1;head('Такси едет');let n=5;const draw=()=>show(`<div style="position:relative;height:200px"><i class="car" style="background:linear-gradient(#ffe066,#e0a100);bottom:60px;animation-duration:2.5s"></i></div><p style="text-align:center">Жди ${n} с</p>`);draw();snd('horn');
  timers.push(setInterval(()=>{if(paused)return;if(--n){$('main').querySelector('p').textContent=`Жди ${n} с`}else{stop();G.time=(G.time+.5)%24;snd('horn');d=='home'?home():arrive(d)}},1000))};
-function navi(){stop();head('Навигатор',1);show(Object.entries(ROUTES).map(([n,r])=>`<div class="c" style="margin-bottom:6px"><b>Автобус №${n}</b><small>${r.map(nm).join(' → ')}</small></div>`).join(''))}
+function navi(){stop();head('Навигатор',1);show(Object.entries(ROUTES).map(([n,r])=>`<div class="c" style="margin-bottom:6px"><b>Автобус №${n}</b><small>${r.map(lab).join(' → ')}</small></div>`).join(''))}
 const BG=['#1d1b3a','#000000','#12352b','#3a1620'];
 const TH=['Ночь','Чёрный','Зелёный','Бордо','Неон ✨','Снег ❄','Космос 🌌','Моё фото'];
 function paint(){const n=G.bg|0,e=$('s');document.documentElement.style.setProperty('--bg',BG[n]||BG[0]);e.className='t'+n;
@@ -353,7 +365,7 @@ window.exp=()=>{const c=$('code');c.value=JSON.stringify(G);c.select();const fai
  navigator.clipboard?navigator.clipboard.writeText(c.value).then(()=>toast('Код скопирован, сохрани его в заметки'),fail):fail()};
 window.imp=()=>{try{const d=JSON.parse($('code').value);if(!Number.isFinite(d.money)||!Array.isArray(d.inv))throw 0;
  d.inv=d.inv.map(x=>({...x,n:esc(x.n),t:esc(x.t),e:esc(x.e),v:+x.v||0}));
- G={money:d.money,end:d.end?1:0,str:Math.min(9,+d.str||0),debt:d.debt?{sum:+d.debt.sum||0,day:+d.debt.day||1}:null,blk:(Array.isArray(d.blk)?d.blk:[]).map(esc),col:Array.isArray(d.col)?d.col:[],arch:(Array.isArray(d.arch)?d.arch:[]).map(a=>[esc(a[0]),+a[1]||0,esc(a[2])]),ac:Array.isArray(d.ac)?d.ac:[],nas:+d.nas||0,time:+d.time||8,day:+d.day||1,q:Array.isArray(d.q)?d.q:[],food:Number.isFinite(d.food)?d.food:100,skill:+d.skill||1,inv:d.inv,sold:+d.sold||0,earned:+d.earned||0,bg:d.bg|0};paint();save();document.activeElement.blur();menu();toast('Загружено')}catch(e){toast('Код не подходит')}};
+ G={money:d.money,hp:Math.min(5,+d.hp||5),end:d.end?1:0,str:Math.min(9,+d.str||0),debt:d.debt?{sum:+d.debt.sum||0,day:+d.debt.day||1}:null,blk:(Array.isArray(d.blk)?d.blk:[]).map(esc),col:Array.isArray(d.col)?d.col:[],arch:(Array.isArray(d.arch)?d.arch:[]).map(a=>[esc(a[0]),+a[1]||0,esc(a[2])]),ac:Array.isArray(d.ac)?d.ac:[],nas:+d.nas||0,time:+d.time||8,day:+d.day||1,q:Array.isArray(d.q)?d.q:[],food:Number.isFinite(d.food)?d.food:100,skill:+d.skill||1,inv:d.inv,sold:+d.sold||0,earned:+d.earned||0,bg:d.bg|0};paint();save();document.activeElement.blur();menu();toast('Загружено')}catch(e){toast('Код не подходит')}};
 function ach(){head('Достижения',1);G.ac=G.ac||[];const e=G.earned,n=G.sold,r=G.raids,h=G.hits,x=G.taxis,d=G.day,m=G.money;
  const A=[['Первая продажа',n,1,200],['10 продаж',n,10,1500],['50 продаж',n,50,8000],['200 продаж',n,200,40000],['Первый забег',r,1,200],['20 забегов',r,20,3000],['100 забегов',r,100,20000],['Толкнул бабку',h,1,100],['50 бабок',h,50,4000],['300 бабок',h,300,25000],['Первое такси',x,1,200],['30 поездок на такси',x,30,5000],['День 3',d,3,500],['День 30',d,30,10000],['Заработать 5 000 ₽',e,5000,700],['Заработать 100 000 ₽',e,100000,10000],['Заработать миллион',e,1e6,100000],['На карте 50 000 ₽',m,50000,3000],['Легит 5',G.skill,5,2000],['Легит 10',G.skill,10,15000],['10 вещей в шкафу',G.inv.length,10,2000]];
  show('<div class="grid">'+A.map((a,i)=>{const v=a[1]||0,got=G.ac.includes(i);return`<div class="c"><b>${v>=a[2]?'🏆':'🔒'} ${a[0]}</b><small>${Math.min(v,a[2])}/${a[2]} · ${a[3]} ₽</small>${btn(got?'Получено':'Забрать',`G.ac.push(${i});G.money+=${a[3]};snd('coin');ach()`,got||v<a[2])}</div>`}).join('')+'</div>')}
@@ -403,6 +415,10 @@ function lead(){stop();head('Топ игроков',1);const r=repo();if(!r)retu
 setInterval(()=>{if(paused||where=='menu'||G.end)return;const win=G.money>=1e6;if(!win&&G.day<=100)return;G.end=1;save();pause(1);
  $('pz').innerHTML=`<h2>${win?'🏆 Миллион! Ты король ресейла':'⌛ 100 дней прошло'}</h2><p>День ${G.day}, на карте ${G.money} ₽</p>${btn('Играть дальше','pause(0)')}${btn('Начать заново','restart()',0,'g')}`},1000);
 window.busHome=()=>{stop();G.money-=Math.min(G.money,40);head('Автобус домой');show('<div style="font-size:80px;text-align:center">🚌</div><p style="text-align:center">Едем домой…</p>');timers.push(setTimeout(()=>{G.time=(G.time+1)%24;street()},3000))};
+function die(why){stop();const lost=Math.ceil(G.money/2);G.money-=lost;G.day++;G.time=8;G.hp=5;save();pause(1);
+ $('pz').innerHTML=`<h2>💀 ${why}</h2><p>Лечение стоило ${lost} ₽, прошёл день.</p>${btn('Очнуться дома','pause(0);home()')}${btn('Начать заново','restart()',0,'g')}`}
+function hurt(n,why){if(G.hp<=0)return;G.hp-=n;snd('hit');if(G.hp<=0)die(why);else save()}
+setInterval(()=>{const me=$('me');if(paused||!me)return;const a=me.getBoundingClientRect();for(const c of document.querySelectorAll('.wc')){const b=c.getBoundingClientRect(),w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(w>12&&h>12){snd('horn');return die('Тебя сбила машина')}}},80);
 const hist=[];
 ['phone','pc','feed','chats','arito','pickAd','profile','chat','ad','navi','taxi','quests','opt','train','closet','sett','ach','gym','elka','gpt','tg','tchat','keys','archive','collection','events','lead'].forEach(n=>{const f=window[n];window[n]=(...a)=>{if(n=='chats'&&hist.at(-1)?.[0]=='ad')hist.pop();const i=hist.findIndex(h=>h[0]==n);if(i>=0)hist.length=i;hist.push([n,a]);return f(...a)}});
 ['walk','menu'].forEach(n=>{const f=window[n];window[n]=(...a)=>{hist.length=0;return f(...a)}});
