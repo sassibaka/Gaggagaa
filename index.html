@@ -96,8 +96,9 @@ const btn=(t,f,off,c='')=>`<button class="${c}" onclick="${f}" ${off?'disabled':
 
 const CK={чёрный:1.1,серый:1.05,белый:1,бежевый:1,синий:.95,зелёный:.9,красный:.85,жёлтый:.75,розовый:.65},SK={S:1,M:1.1,L:1.05,XL:.8,XXL:.7};
 const ONE=['Кепка','Шапка','Сумка','Шарф'],size=k=>k=='Кроссы'?String(36+R(11)):ONE.includes(k)?'one size':pick(Object.keys(SK));
-function upd(x){x.t=`${x.kind} ${x.sz}, ${x.col}${x.def?', ⚠ '+x.def:''}`;x.v=Math.max(100,Math.round(x.base*CK[x.col]*(SK[x.sz]||(x.sz>=40&&x.sz<=43?1.1:+x.sz?.85:1))*(x.def?.6:1)/100)*100);return x}
-function vary(x){x.kind=x.t;x.base=x.v;x.col=pick(Object.keys(CK));x.sz=size(x.kind);x.def=Math.random()<.2?pick(['пятна','дырка']):'';return upd(x)}
+const RAR=['','★ Редкая','★★ Эпическая','★★★ Легендарная'],RK=[1,1.3,1.8,3];
+function upd(x){x.t=`${x.kind} ${x.sz}, ${x.col}${x.def?', ⚠ '+x.def:''}${x.rar?', '+RAR[x.rar]:''}`;x.v=Math.max(100,Math.round(x.base*CK[x.col]*(SK[x.sz]||(x.sz>=40&&x.sz<=43?1.1:+x.sz?.85:1))*(x.def?.6:1)*RK[x.rar|0]/100)*100);return x}
+function vary(x){x.kind=x.t;x.base=x.v;x.col=pick(Object.keys(CK));x.sz=size(x.kind);const q=Math.random();x.rar=q<.04?3:q<.14?2:q<.34?1:0;x.def=Math.random()<.2?pick(['пятна','дырка']):'';return upd(x)}
 window.fix=i=>{const x=G.inv[i],c=x.def=='пятна'?500:400;if(G.money<c)return toast('Не хватает денег');G.money-=c;if(x.def=='пятна')x.col=pick(['чёрный','серый']);x.def='';upd(x);save();closet();toast('Как новая!')};
 function item(max,fake,boost){const lucky=boost==.9;
  let tier=1,r=Math.random();if(r>.45)tier=2;if(r>.75)tier=3;if(r>.93-(boost||0))tier=4;tier=lucky?3+R(2):Math.min(tier,max);
@@ -166,13 +167,24 @@ const TREE=()=>art(80,116,'<path d="M40 8L66 44H52L72 72H55L78 98H2L25 72H8L28 4
 function elka(){stop();head('Ёлка',1);const draw=()=>{const n=new Date(),t=new Date(n.getFullYear()+1,0,1)-n,f=(a,m)=>Math.floor(t/a)%m;
  show(`<div class="c" style="margin:40px auto;width:420px;text-align:center;align-items:center"><b>🎄 До Нового года осталось</b><h2>${f(864e5,999)} дн. ${f(36e5,24)} ч. ${f(6e4,60)} мин. ${f(1e3,60)} с</h2></div>`)};draw();timers.push(setInterval(draw,1000))}
 const need=()=>10-(G.str||0);
-function gym(){stop();head('Качалка',1);show(`<div class="c"><b>Сила: ${G.str||0} из 9</b><p>Школьник ложится с ${need()} ударов.</p>${btn((G.str||0)>=9?'Ты и так машина':'Выйти на спарринг (еда -10%)','fight()',(G.str||0)>=9)}</div>`)}
+function gym(){stop();head('Качалка',1);const str=G.str||0;
+ show(`<div class="c" style="margin-bottom:10px"><b>💪 Сила: ${str} из 9</b><small>${str<9?`До следующего уровня подходов: ${2-(G.xp||0)}`:'Максимум'}. Школьник ложится с ${need()} ударов.</small></div>
+ <b>Тренировка (еда -8%)</b><div class="row">${['Штанга','Гантели','Присед'].map((n,i)=>btn('🏋 '+n,`lift(${i})`)).join('')}</div><p style="margin:12px 0 0"><b>Ринг (еда -10%)</b></p><div class="row">${btn('🥊 Выйти на спарринг','fight()',0,'g')}</div>`)}
+window.lift=n=>{if(G.food<15)return toast('Сначала поешь');stop();G.food-=8;head(['Штанга','Гантели','Присед'][n],1);let reps=0,pos=0,up=0;const T=1100-(G.str||0)*50;
+ const disc=(x,h)=>`<rect x="${x}" y="${30-h/2}" width="12" height="${h}" rx="4" fill="#222"/>`;
+ const bar=n==1?[40,130].map(x=>`<rect x="${x}" y="27" width="50" height="6" fill="#aaa"/>${disc(x-6,28)}${disc(x+44,28)}`).join(''):`<rect x="10" y="27" width="200" height="6" fill="#bbb"/>${disc(22,50)}${disc(36,38)}${disc(172,38)}${disc(186,50)}`;
+ show(`<div style="position:relative;width:220px;height:140px;margin:auto"><div style="position:absolute;left:33px;top:5px;zoom:2">${man('#ffd43b','#4a2c17')}</div><div id="bb" style="position:absolute;top:${n==2?30:62}px;transition:transform .15s">${svg(220,60,bar)}</div></div>
+ <div style="position:relative;width:360px;height:22px;margin:6px auto;background:#0006;border-radius:11px"><div style="position:absolute;left:36%;width:28%;height:100%;background:var(--ok);border-radius:6px"></div><i id="mk" style="position:absolute;top:-3px;width:8px;height:28px;margin-left:-4px;background:#fff;border-radius:4px"></i></div>
+ <p id="rp" style="text-align:center">Жми, когда бегунок в зелёной зоне: 0/8</p><button id="do" style="display:block;margin:6px auto;width:220px;height:52px;font-size:20px">Жим!</button>`);
+ $('do').onpointerdown=()=>{if(pos<.36||pos>.64)return toast('Мимо! Лови зелёную зону');reps++;up=performance.now();snd('tap');$('bb').style.transform=`translateY(${n==2?28:-68}px)`;$('rp').textContent=`Повторения: ${reps}/8`;
+  if(reps>=8){G.xp=(G.xp||0)+1;let msg='Подход сделан!';if(G.xp>=2&&(G.str||0)<9){G.xp=0;G.str=(G.str||0)+1;msg='Ты стал сильнее!'}else if(G.xp>=2)G.xp=0;save();gym();toast(msg);snd('coin')}};
+ const step=now=>{const m=$('mk');if(!m)return;if(!paused){pos=Math.abs(now/T%2-1);m.style.left=pos*100+'%';if(now-up>300)$('bb').style.transform=''}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
 window.fight=()=>{if(G.food<15)return toast('Сначала поешь');stop();G.food-=10;const who=pick(['Здоровяк Витя','Боксёр Арсен','Тренер Жора']),max=8+(G.str||0)*2;
  let fh=max,mh=5,cd=0,wind=0,rest=20,block=0,last=performance.now();const me={x:90,y:130},f={x:340,y:130};$('s').classList.add('play');
  show(`<div id="floor" class="raid" style="transform:translateX(-50%) scale(${Math.min((SH-48)/330,(SW-260)/504)});background:radial-gradient(#e8e4da,#b9b2a4)">${[44,64,84].map((y,i)=>`<div style="position:absolute;left:14px;top:${y}px;width:468px;height:${200-i*4}px;border:4px solid ${['#d62828','#fff','#1d4ed8'][i]};border-radius:6px"></div>`).join('')}${[[6,30],[470,30],[6,240],[470,240]].map(a=>`<div style="position:absolute;left:${a[0]}px;top:${a[1]}px;width:20px;height:52px;border-radius:6px;background:#222"></div>`).join('')}<b id="bars" style="position:absolute;top:6px;width:100%;text-align:center;color:#111"></b><div class="o" id="me"><div style="zoom:1.5">${man('#ffd43b','#4a2c17')}</div></div><div class="o" id="foe"><div style="zoom:1.5">${man('#d62828','#111')}</div><small></small></div></div>
  <div id="joy"><div id="knob"></div></div><button class="act" id="hit" style="background:#ff6b6b">👊 Удар</button><button class="act" id="grab">🛡 Блок</button>`);
  const J=stick(),bars=()=>$('bars').textContent=`Ты ${'❤'.repeat(Math.max(0,mh))}   |   ${who}: ${fh}/${max}`;bars();
- const near=()=>Math.hypot(me.x-f.x,me.y-f.y)<72,end=(win)=>{if(win){G.str=(G.str||0)+1;save()}gym();toast(win?'Нокаут! Ты стал сильнее':'Тебя отправили в нокдаун')};
+ const near=()=>Math.hypot(me.x-f.x,me.y-f.y)<72,end=(win)=>{if(win){G.str=Math.min(9,(G.str||0)+1);save()}gym();toast(win?'Нокаут! Ты стал сильнее':'Тебя отправили в нокдаун')};
  $('grab').onpointerdown=()=>{block=14};
  $('hit').onpointerdown=()=>{if(cd>0)return;cd=6;$('me').firstChild.style.transform='translateX(14px)';if(near()){fh--;snd('hit');f.x=Math.min(400,f.x+14);bars();if(fh<=0)end(1)}};
  const step=now=>{const k=paused?0:Math.min(3,(now-last)/50);last=now;if(!$('foe'))return;cd-=k;block-=k;if(cd<2)$('me').firstChild.style.transform='';
@@ -365,7 +377,7 @@ window.exp=()=>{const c=$('code');c.value=JSON.stringify(G);c.select();const fai
  navigator.clipboard?navigator.clipboard.writeText(c.value).then(()=>toast('Код скопирован, сохрани его в заметки'),fail):fail()};
 window.imp=()=>{try{const d=JSON.parse($('code').value);if(!Number.isFinite(d.money)||!Array.isArray(d.inv))throw 0;
  d.inv=d.inv.map(x=>({...x,n:esc(x.n),t:esc(x.t),e:esc(x.e),v:+x.v||0}));
- G={money:d.money,hp:Math.min(5,+d.hp||5),end:d.end?1:0,str:Math.min(9,+d.str||0),debt:d.debt?{sum:+d.debt.sum||0,day:+d.debt.day||1}:null,blk:(Array.isArray(d.blk)?d.blk:[]).map(esc),col:Array.isArray(d.col)?d.col:[],arch:(Array.isArray(d.arch)?d.arch:[]).map(a=>[esc(a[0]),+a[1]||0,esc(a[2])]),ac:Array.isArray(d.ac)?d.ac:[],nas:+d.nas||0,time:+d.time||8,day:+d.day||1,q:Array.isArray(d.q)?d.q:[],food:Number.isFinite(d.food)?d.food:100,skill:+d.skill||1,inv:d.inv,sold:+d.sold||0,earned:+d.earned||0,bg:d.bg|0};paint();save();document.activeElement.blur();menu();toast('Загружено')}catch(e){toast('Код не подходит')}};
+ G={money:d.money,xp:+d.xp||0,hp:Math.min(5,+d.hp||5),end:d.end?1:0,str:Math.min(9,+d.str||0),debt:d.debt?{sum:+d.debt.sum||0,day:+d.debt.day||1}:null,blk:(Array.isArray(d.blk)?d.blk:[]).map(esc),col:Array.isArray(d.col)?d.col:[],arch:(Array.isArray(d.arch)?d.arch:[]).map(a=>[esc(a[0]),+a[1]||0,esc(a[2])]),ac:Array.isArray(d.ac)?d.ac:[],nas:+d.nas||0,time:+d.time||8,day:+d.day||1,q:Array.isArray(d.q)?d.q:[],food:Number.isFinite(d.food)?d.food:100,skill:+d.skill||1,inv:d.inv,sold:+d.sold||0,earned:+d.earned||0,bg:d.bg|0};paint();save();document.activeElement.blur();menu();toast('Загружено')}catch(e){toast('Код не подходит')}};
 function ach(){head('Достижения',1);G.ac=G.ac||[];const e=G.earned,n=G.sold,r=G.raids,h=G.hits,x=G.taxis,d=G.day,m=G.money;
  const A=[['Первая продажа',n,1,200],['10 продаж',n,10,1500],['50 продаж',n,50,8000],['200 продаж',n,200,40000],['Первый забег',r,1,200],['20 забегов',r,20,3000],['100 забегов',r,100,20000],['Толкнул бабку',h,1,100],['50 бабок',h,50,4000],['300 бабок',h,300,25000],['Первое такси',x,1,200],['30 поездок на такси',x,30,5000],['День 3',d,3,500],['День 30',d,30,10000],['Заработать 5 000 ₽',e,5000,700],['Заработать 100 000 ₽',e,100000,10000],['Заработать миллион',e,1e6,100000],['На карте 50 000 ₽',m,50000,3000],['Легит 5',G.skill,5,2000],['Легит 10',G.skill,10,15000],['10 вещей в шкафу',G.inv.length,10,2000]];
  show('<div class="grid">'+A.map((a,i)=>{const v=a[1]||0,got=G.ac.includes(i);return`<div class="c"><b>${v>=a[2]?'🏆':'🔒'} ${a[0]}</b><small>${Math.min(v,a[2])}/${a[2]} · ${a[3]} ₽</small>${btn(got?'Получено':'Забрать',`G.ac.push(${i});G.money+=${a[3]};snd('coin');ach()`,got||v<a[2])}</div>`}).join('')+'</div>')}
@@ -378,7 +390,7 @@ function opt(){head('Оптовый склад',1);
 window.bulk=i=>{const o=O[i];G.money-=o[1];for(let k=0;k<o[2];k++)G.inv.push(item(o[3],o[4],o[5]));arito();toast('Тюк приехал, проверяй')};
 // ChatGPT: легит чек своих вещей
 function gpt(){stop();head('ChatGPT',1);show('<p>Покажи вещь, я проверю.</p>'+grid(G.inv.map((x,i)=>box(`${x.e} ${x.t} ${x.n}`,x.ai===undefined?btn('Показать',`ai(${i})`):`<b style="color:var(--${x.ai?'ok':'bad'})">Вердикт Меллстроя: ${x.ai?'ЛЕГИТ':'НЕ ЛЕГИТ'}</b>`)),'Вещей пока нет'))}
-window.ai=i=>{const x=G.inv[i];x.ai=Math.random()<.9?!x.f:!!x.f;save();gpt()};
+window.ai=i=>{const x=G.inv[i];const hard=x.rar>=2||(B.find(b=>b[0]==x.n)||[])[2]==4;x.ai=Math.random()<(hard?.45:.04)?!!x.f:!x.f;save();gpt()};
 // Телеграм
 const SHOPS=[['SOLE DROP',.3],['Архив 99',.12],['Склад у Гоши',.55]];
 function tg(){stop();head('Телеграм',1);show([...SHOPS.map(a=>a[0]),'Мама','Папа','Дружочек Пирожочек'].map((n,i)=>`<button class="g" style="display:block;width:100%;text-align:left;margin-bottom:6px" onclick="tchat(${i})">${i<3?'🛒':i<5?'👪':'🥟'} ${n}</button>`).join(''))}
